@@ -1,0 +1,167 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'storage_service.dart';
+
+/// Résultat d'une opération d'authentification (F01).
+class AuthResult {
+  final String email;
+
+  /// Faux si une confirmation par e-mail est encore requise (Supabase).
+  final bool sessionCreated;
+
+  /// Vrai si l'authentification utilise le compte démo local plutôt que
+  /// Supabase Auth (aucun projet Supabase configuré).
+  final bool isDemo;
+
+  final bool consentGiven;
+
+  const AuthResult({
+    required this.email,
+    this.sessionCreated = true,
+    this.isDemo = false,
+    this.consentGiven = true,
+  });
+}
+
+class AuthException implements Exception {
+  /// Code lisible : invalid_email | password_short | account_exists |
+  /// wrong_credentials | no_account | generic | consent_required
+  final String code;
+  const AuthException(this.code);
+
+  @override
+  String toString() => 'AuthException($code)';
+}
+
+abstract class AuthService {
+  Future<AuthResult> signIn({required String email, required String password});
+  Future<AuthResult> signUp({
+    required String email,
+    required String password,
+    required bool consent,
+  });
+  Future<void> signOut();
+  String? get currentEmail;
+  bool get isDemo;
+}
+
+/// Authentification Supabase Auth (F01) — utilisée dès que
+/// SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY sont fournis via --dart-define.
+class SupabaseAuthService implements AuthService {
+  GoTrueClient get _auth => Supabase.instance.client.auth;
+
+  @override
+  bool get isDemo => false;
+
+  @override
+  String? get currentEmail => _auth.currentUser?.email;
+
+  @override
+  Future<AuthResult> signIn({required String email, required String password}) async {
+    try {
+      final res = await _auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = res.user;
+      if (user == null) throw const AuthException('wrong_credentials');
+      return AuthResult(email: user.email ?? email.trim());
+    } on AuthException {
+      rethrow;
+    } catch (_) {
+      throw const AuthException('wrong_credentials');
+    }
+  }
+
+  @override
+  Future<AuthResult> signUp({
+    required String email,
+    required String password,
+    required bool consent,
+  }) async {
+    if (!consent) throw const AuthException('consent_required');
+    try {
+      final res = await _auth.signUp(
+        email: email.trim(),
+        password: password,
+      );
+      final user = res.user;
+      if (user == null) throw const AuthException('generic');
+      return AuthResult(
+        email: user.email ?? email.trim(),
+        sessionCreated: res.session != null,
+        consentGiven: consent,
+      );
+    } on AuthException {
+      rethrow;
+    } catch (_) {
+      throw const AuthException('generic');
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+    } catch (_) {
+      // Déconnexion locale même en cas d'échec réseau.
+    }
+  }
+}
+
+/// Compte démo local, actif tant qu'aucun projet Supabase n'est configuré.
+/// Permet de démontrer F01/F02 de bout en bout sur l'appareil.
+class LocalAuthService implements AuthService {
+  final StorageService _storage;
+  String? _currentEmail;
+
+  LocalAuthService(this._storage);
+
+  @override
+  bool get isDemo => true;
+
+  @override
+  String? get currentEmail => _currentEmail ?? _storage.sessionEmail;
+
+  LocalAuthService withRestoredSession(String? email) {
+    _currentEmail = email;
+    return this;
+  }
+
+  @override
+  Future<AuthResult> signIn({required String email, required String password}) async {
+    final normalized = email.trim().toLowerCase();
+    final storedEmail = _storage.demoEmail;
+    if (storedEmail == null) throw const AuthException('no_account');
+    if (storedEmail != normalized ||
+        _storage.demoPasswordHash != StorageService.demoHash(password)) {
+      throw const AuthException('wrong_credentials');
+    }
+    _currentEmail = normalized;
+    await _storage.saveSessionEmail(normalized);
+    return AuthResult(email: normalized, isDemo: true);
+  }
+
+  @override
+  Future<AuthResult> signUp({
+    required String email,
+    required String password,
+    required bool consent,
+  }) async {
+    if (!consent) throw const AuthException('consent_required');
+    final normalized = email.trim().toLowerCase();
+    if (_storage.demoEmail == normalized) {
+      throw const AuthException('account_exists');
+    }
+    await _storage.saveDemoAccount(normalized, password, consent);
+    _currentEmail = normalized;
+    await _storage.saveSessionEmail(normalized);
+    return AuthResult(email: normalized, isDemo: true, consentGiven: consent);
+  }
+
+  @override
+  Future<void> signOut() async {
+    _currentEmail = null;
+    await _storage.clearSession();
+  }
+}

@@ -1,0 +1,99 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["status"] == "ok"
+    assert data["places"] >= 30
+    assert data["chunks"] == 2 * data["places"]
+
+
+def test_chat_grounded_on_fes():
+    r = client.post("/chat", json={
+        "question": "Que visiter dans la médina de Fès ? Patrimoine et histoire",
+        "city": "Fès",
+        "language": "fr",
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data["sources"], "des sources doivent être citées"
+    assert all(s["city"] == "Fès" for s in data["sources"])
+    assert "[1]" in data["answer"]
+    assert any(s["name_fr"] in data["answer"] for s in data["sources"])
+
+
+def test_chat_city_filter():
+    r = client.post("/chat", json={
+        "question": "Quels jardins visiter à Marrakech ?",
+        "city": "Marrakech",
+        "language": "fr",
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data["sources"]
+    assert all(s["city"] == "Marrakech" for s in data["sources"])
+
+
+def test_chat_no_source_refuses_to_invent():
+    r = client.post("/chat", json={
+        "question": "xyzzy plugh quantumflux zebra quasar blorple",
+        "language": "fr",
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data["sources"] == []
+    assert "pas trouvé" in data["answer"]
+
+
+def test_chat_personalisation_budget():
+    r = client.post("/chat", json={
+        "question": "Que visiter à Rabat kasbah vue panoramique",
+        "city": "Rabat",
+        "language": "fr",
+        "profile": {"interests": ["culture"], "budget": "economique"},
+    })
+    assert r.status_code == 200
+    assert r.json()["sources"], "la recherche doit aboutir pour personnaliser"
+
+
+def test_similar_places():
+    r = client.get("/places/jardin-majorelle/similar?top_k=3")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["place_id"] == "jardin-majorelle"
+    assert len(data["similar"]) == 3
+    assert all(s["id"] != "jardin-majorelle" for s in data["similar"])
+    scores = [s["score"] for s in data["similar"]]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_similar_unknown_place_404():
+    r = client.get("/places/inexistant/similar")
+    assert r.status_code == 404
+
+
+def test_cold_start_plage_agadir():
+    r = client.post("/cold-start", json={
+        "profile": {"interests": ["plage"], "budget": "economique"},
+        "city": "Agadir",
+        "language": "fr",
+        "limit": 3,
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data
+    assert all(p["city"] == "Agadir" for p in data)
+    assert data[0]["category"] == "plage"
+
+
+def test_places_filter():
+    r = client.get("/places", params={"city": "Marrakech", "lang": "fr"})
+    assert r.status_code == 200
+    data = r.json()
+    assert data and all(p["city"] == "Marrakech" for p in data)

@@ -1,0 +1,17 @@
+# Python / backend
+__pycache__/
+*.py[cod]
+.venv/
+backend/.env
+
+# Flutter / Dart (les .gitignore générés dans mobile/ restent actifs)
+.dart_tool/
+build/
+.packages
+
+# Divers
+*.log
+.DS_Store
+
+# Generated outputs
+output/
