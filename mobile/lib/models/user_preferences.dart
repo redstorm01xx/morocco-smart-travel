@@ -35,25 +35,26 @@ class UserPreferences {
   }
 
   Map<String, dynamic> toJson() => {
-        'interests': interests,
-        'budget': budget,
-        'stay_duration': stayDuration,
-        'rhythm': rhythm,
-        'language': language,
-      };
+    'interests': interests,
+    'budget': budget,
+    'stay_duration': stayDuration,
+    'rhythm': rhythm,
+    'language': language,
+  };
 
   /// Forme attendue par le backend FastAPI (`UserProfile`).
   Map<String, dynamic> toApiJson() => {
-        'interests': interests,
-        'budget': budget,
-        'stay_duration': stayDuration,
-        'rhythm': rhythm,
-      };
+    'interests': interests,
+    'budget': budget,
+    'stay_duration': stayDuration,
+    'rhythm': rhythm,
+  };
 
   factory UserPreferences.fromJson(Map<String, dynamic> json) {
     return UserPreferences(
-      interests:
-          ((json['interests'] as List?) ?? const []).map((e) => e.toString()).toList(),
+      interests: ((json['interests'] as List?) ?? const [])
+          .map((e) => e.toString())
+          .toList(),
       budget: json['budget'] as String?,
       stayDuration: json['stay_duration'] as String?,
       rhythm: json['rhythm'] as String?,

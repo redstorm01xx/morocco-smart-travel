@@ -30,13 +30,13 @@ class ChatSource {
   }
 
   Map<String, dynamic> toJson() => {
-        'place_id': placeId,
-        'name_fr': nameFr,
-        'name_en': nameEn,
-        'city': city,
-        'category': category,
-        'score': score,
-      };
+    'place_id': placeId,
+    'name_fr': nameFr,
+    'name_en': nameEn,
+    'city': city,
+    'category': category,
+    'score': score,
+  };
 }
 
 /// Message de la conversation avec l'assistant (historique, maquette).
@@ -56,12 +56,12 @@ class ChatMessage {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'is_user': isUser,
-        'text': text,
-        'sources': sources.map((s) => s.toJson()).toList(),
-        'created_at': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'is_user': isUser,
+    'text': text,
+    'sources': sources.map((s) => s.toJson()).toList(),
+    'created_at': createdAt.toIso8601String(),
+  };
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     return ChatMessage(
@@ -71,7 +71,8 @@ class ChatMessage {
       sources: ((json['sources'] as List?) ?? const [])
           .map((e) => ChatSource.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList(),
-      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['created_at'] as String? ?? '') ??
           DateTime.now(),
     );
   }
