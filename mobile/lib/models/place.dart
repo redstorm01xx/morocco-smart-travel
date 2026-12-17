@@ -12,7 +12,7 @@ class Place {
   final String hoursEn;
   final String priceFr;
   final String priceEn;
-  final int priceLevel; // 0 gratuit … 3 cher
+  final int priceLevel;
   final String addressFr;
   final String addressEn;
   final double rating;
@@ -45,8 +45,9 @@ class Place {
 
   String name(bool en) => en ? (nameEn.isEmpty ? nameFr : nameEn) : nameFr;
 
-  String description(bool en) =>
-      en ? (descriptionEn.isEmpty ? descriptionFr : descriptionEn) : descriptionFr;
+  String description(bool en) => en
+      ? (descriptionEn.isEmpty ? descriptionFr : descriptionEn)
+      : descriptionFr;
 
   String hours(bool en) => en ? hoursEn : hoursFr;
 
@@ -57,17 +58,17 @@ class Place {
 
   /// Texte complet utilisé par la recherche et le RAG local.
   String searchableText() => [
-        nameFr,
-        nameEn,
-        city,
-        category,
-        descriptionFr,
-        descriptionEn,
-        hoursFr,
-        priceFr,
-        addressFr,
-        ...tags,
-      ].join(' ').toLowerCase();
+    nameFr,
+    nameEn,
+    city,
+    category,
+    descriptionFr,
+    descriptionEn,
+    hoursFr,
+    priceFr,
+    addressFr,
+    ...tags,
+  ].join(' ').toLowerCase();
 
   factory Place.fromJson(Map<String, dynamic> json) {
     return Place(
@@ -89,7 +90,9 @@ class Place {
       reviewsCount: (json['reviews_count'] as num? ?? 0).toInt(),
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
-      tags: ((json['tags'] as List?) ?? const []).map((e) => e.toString()).toList(),
+      tags: ((json['tags'] as List?) ?? const [])
+          .map((e) => e.toString())
+          .toList(),
     );
   }
 
