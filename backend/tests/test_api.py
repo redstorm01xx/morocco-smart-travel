@@ -97,3 +97,15 @@ def test_places_filter():
     assert r.status_code == 200
     data = r.json()
     assert data and all(p["city"] == "Marrakech" for p in data)
+
+
+def test_places_have_real_unique_photos():
+    # Chaque lieu a sa propre photo réelle (URL distante + crédit Commons).
+    r = client.get("/places")
+    assert r.status_code == 200
+    data = r.json()
+    assert len(data) >= 50
+    urls = [p["image_url"] for p in data]
+    assert all(u.startswith("https://") for u in urls)
+    assert len(set(urls)) == len(urls), "une photo propre à chaque lieu"
+    assert all(p["image_credit"] for p in data)

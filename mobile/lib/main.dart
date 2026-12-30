@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/app_config.dart';
+import 'core/app_localizations.dart';
+import 'core/app_scroll_behavior.dart';
 import 'core/app_theme.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home_shell.dart';
@@ -10,7 +13,9 @@ import 'screens/preferences_screen.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'services/storage_service.dart';
+import 'services/supabase_user_data_service.dart';
 import 'state/app_state.dart';
+import 'widgets/app_brand.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +46,9 @@ Future<void> main() async {
             storage: storage,
             authService: authService,
             apiClient: ApiClient(),
+            supabaseUserData: authService is SupabaseAuthService
+                ? SupabaseUserDataService()
+                : null,
           )..init(),
         ),
       ],
@@ -54,10 +62,15 @@ class MoroccoSmartTravelApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
     return MaterialApp(
       title: 'Morocco Smart Travel',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
+      locale: Locale(state.preferences.language),
+      supportedLocales: const [Locale('fr'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      scrollBehavior: const AppScrollBehavior(),
       home: const _AuthGate(),
     );
   }
@@ -73,29 +86,30 @@ class _AuthGate extends StatelessWidget {
     final state = context.watch<AppState>();
 
     if (!state.initialized) {
-      return const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                height: 28,
-                width: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppTheme.accent,
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const BrandMark(size: 88),
+                const SizedBox(height: 26),
+                const SizedBox(
+                  height: 24,
+                  width: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2.4),
                 ),
-              ),
-              SizedBox(height: 16),
-              Text(
-                'Morocco Smart Travel',
-                style: TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 16),
+                Text(
+                  context.tr('loading'),
+                  style: const TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );

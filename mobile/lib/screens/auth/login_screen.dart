@@ -6,10 +6,11 @@ import '../../core/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../../state/app_state.dart';
 import 'register_screen.dart';
+import 'widgets/auth_shell.dart';
 import 'widgets/auth_widgets.dart';
 
-/// Écran Connexion de la maquette : e-mail, mot de passe,
-/// « Se connecter », lien « créer un compte » (F01).
+/// Écran Connexion (F01) : e-mail, mot de passe, « Se connecter » et
+/// lien vers l'inscription.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -33,13 +34,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
       await context.read<AppState>().login(
-            _emailController.text,
-            _passwordController.text,
-          );
+        _emailController.text,
+        _passwordController.text,
+      );
       // La navigation (onboarding ou accueil) est gérée par le gate dans
       // main.dart dès que la session est renseignée.
     } on AuthException catch (e) {
@@ -49,9 +51,9 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.trPeek('error_generic'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.trPeek('error_generic'))));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -69,82 +71,103 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
     final state = context.watch<AppState>();
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AuthShell(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.tr('login_title'),
+              style: Theme.of(context).textTheme.displaySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              context.tr('login_subtitle'),
+              style: const TextStyle(
+                fontFamily: AppTheme.bodyFont,
+                fontSize: 14.5,
+                color: AppTheme.textSecondary,
+                height: 1.5,
+              ),
+            ),
+            if (state.sessionNotice != null) ...[
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppTheme.danger.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AuthHeader(),
-                    const SizedBox(height: 28),
-                    Text(
-                      context.tr('login_title'),
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
+                    const Icon(
+                      Icons.lock_clock_outlined,
+                      color: AppTheme.danger,
+                      size: 19,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        context.tr(state.sessionNotice!),
+                        style: const TextStyle(
+                          fontFamily: AppTheme.bodyFont,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                          height: 1.35,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      context.tr('login_subtitle'),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    EmailField(controller: _emailController),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _passwordController,
-                      label: context.tr('password_label'),
-                      hint: context.tr('password_hint'),
-                      obscure: _obscure,
-                      onToggleObscure: () =>
-                          setState(() => _obscure = !_obscure),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _loading ? null : _submit,
-                      child: _loading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(context.tr('login_button')),
-                    ),
-                    const SizedBox(height: 16),
-                    AuthBannerCard(
-                      icon: state.isDemoMode
-                          ? Icons.info_outline
-                          : Icons.verified_user_outlined,
-                      text: context.tr(
-                        state.isDemoMode
-                            ? 'demo_mode_banner'
-                            : 'supabase_mode_banner',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => setState(() => _showRegister = true),
-                      child: Text(context.tr('register_link')),
                     ),
                   ],
                 ),
               ),
+            ],
+            const SizedBox(height: 26),
+            EmailField(controller: _emailController),
+            const SizedBox(height: 14),
+            PasswordField(
+              controller: _passwordController,
+              label: context.tr('password_label'),
+              hint: context.tr('password_hint'),
+              obscure: _obscure,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              onToggleObscure: () =>
+                  setState(() => _obscure = !_obscure),
             ),
-          ),
+            const SizedBox(height: 22),
+            FilledButton(
+              onPressed: _loading ? null : _submit,
+              child: _loading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(context.tr('login_button')),
+            ),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: () => setState(() => _showRegister = true),
+              child: Text(context.tr('register_link')),
+            ),
+            const SizedBox(height: 12),
+            AuthBannerCard(
+              icon: state.isDemoMode
+                  ? Icons.info_outline
+                  : Icons.verified_user_outlined,
+              text: context.tr(
+                state.isDemoMode
+                    ? 'demo_mode_banner'
+                    : 'supabase_mode_banner',
+              ),
+            ),
+          ],
         ),
       ),
     );

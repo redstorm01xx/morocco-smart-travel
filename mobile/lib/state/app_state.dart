@@ -8,10 +8,13 @@ import '../models/chat_message.dart';
 import '../models/place.dart';
 import '../models/review.dart';
 import '../models/user_preferences.dart';
+import '../services/admin_service.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
+import '../services/chat_intent_engine.dart';
 import '../services/recommendation_service.dart';
 import '../services/storage_service.dart';
+import '../services/supabase_user_data_service.dart';
 
 /// État global de l'application : session, préférences, favoris, avis et
 /// historique de conversation. Alimente les écrans de la maquette et
@@ -21,14 +24,25 @@ class AppState extends ChangeNotifier {
   final AuthService authService;
   final PlacesRepository placesRepository;
   final ApiClient apiClient;
+  final SupabaseUserDataService? supabaseUserData;
+  late final AdminService adminService;
 
   AppState({
     required this.storage,
     required this.authService,
     PlacesRepository? placesRepository,
     ApiClient? apiClient,
-  })  : placesRepository = placesRepository ?? PlacesRepository(),
-        apiClient = apiClient ?? ApiClient();
+    AdminService? adminService,
+    this.supabaseUserData,
+  }) : placesRepository = placesRepository ?? PlacesRepository(),
+       apiClient = apiClient ?? ApiClient() {
+    this.adminService =
+        adminService ??
+        AdminService(
+          tokenProvider: () async => authService.accessToken,
+          refreshSession: () async => authService.refreshSession(),
+        );
+  }
 
   bool _initialized = false;
   bool get initialized => _initialized;
@@ -37,6 +51,23 @@ class AppState extends ChangeNotifier {
   String? get userEmail => _userEmail;
   bool get isDemoMode => authService.isDemo;
   bool get isLoggedIn => _userEmail != null;
+
+  /// Clé de traduction d'un message à afficher sur l'écran de connexion
+  /// (ex. `session_expired` après une session administrateur expirée).
+  String? _sessionNotice;
+  String? get sessionNotice => _sessionNotice;
+
+  void clearSessionNotice() {
+    if (_sessionNotice == null) return;
+    _sessionNotice = null;
+    notifyListeners();
+  }
+
+  /// Rôle administrateur côté client, lu dans `app_metadata` de la session
+  /// Supabase (jamais `user_metadata`). Sert uniquement à garder l'entrée et
+  /// les écrans d'administration : le backend revérifie toujours le rôle
+  /// avant chaque opération. Toujours faux en mode démo local.
+  bool get isAdmin => !isDemoMode && authService.isAdmin;
 
   List<Place> _places = [];
   List<Place> get places => _places;
@@ -76,15 +107,25 @@ class AppState extends ChangeNotifier {
       _places.where((p) => _favoriteIds.contains(p.id)).toList();
 
   List<Review> reviewsFor(String placeId) {
-    final all = [...seedReviews, ..._userReviews]
-        .where((r) => r.placeId == placeId)
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final all =
+        [
+            ...seedReviews,
+            ..._userReviews,
+          ].where((r) => r.placeId == placeId).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return all;
   }
 
   Future<void> init({List<Place>? placesOverride}) async {
     _places = placesOverride ?? await placesRepository.load();
+    if (supabaseUserData != null) {
+      try {
+        final remotePlaces = await supabaseUserData!.loadPlaces();
+        if (remotePlaces.isNotEmpty) _places = remotePlaces;
+      } catch (_) {
+        // Le catalogue embarqué reste le repli hors connexion.
+      }
+    }
 
     final prefsRaw = storage.preferencesJson;
     if (prefsRaw != null && prefsRaw.isNotEmpty) {
@@ -108,6 +149,20 @@ class AppState extends ChangeNotifier {
       _userEmail = session;
     }
 
+    if (supabaseUserData != null && _userEmail != null) {
+      try {
+        final remote = await supabaseUserData!.load();
+        if (remote != null) {
+          _preferences = remote.preferences;
+          _favoriteIds = remote.favoriteIds;
+          _userReviews = remote.reviews;
+        }
+      } catch (_) {
+        // Le cache local garde l'application utilisable si Supabase est
+        // temporairement indisponible ou si le profil n'existe pas encore.
+      }
+    }
+
     _initialized = true;
     notifyListeners();
 
@@ -120,7 +175,9 @@ class AppState extends ChangeNotifier {
   Future<AuthResult> login(String email, String password) async {
     final result = await authService.signIn(email: email, password: password);
     _userEmail = result.email;
+    _sessionNotice = null;
     await storage.saveSessionEmail(result.email);
+    await _loadSupabaseUserData();
     notifyListeners();
     return result;
   }
@@ -130,28 +187,78 @@ class AppState extends ChangeNotifier {
     String password,
     bool consent,
   ) async {
-    final result =
-        await authService.signUp(email: email, password: password, consent: consent);
+    final result = await authService.signUp(
+      email: email,
+      password: password,
+      consent: consent,
+    );
     if (result.sessionCreated) {
       _userEmail = result.email;
       await storage.saveSessionEmail(result.email);
+      if (supabaseUserData != null) {
+        try {
+          await supabaseUserData!.saveProfile(
+            _preferences,
+            consentGiven: consent,
+          );
+        } catch (_) {
+          // Le profil sera créé à la prochaine sauvegarde des préférences.
+        }
+      }
       notifyListeners();
     }
     return result;
   }
 
+  Future<void> _loadSupabaseUserData() async {
+    if (supabaseUserData == null) return;
+    try {
+      final remote = await supabaseUserData!.load();
+      if (remote == null) return;
+      _preferences = remote.preferences;
+      _favoriteIds = remote.favoriteIds;
+      _userReviews = remote.reviews;
+    } catch (_) {
+      // Conserver le cache local si la synchronisation échoue.
+    }
+  }
+
   Future<void> logout() async {
     await authService.signOut();
     _userEmail = null;
+    if (supabaseUserData != null) {
+      _favoriteIds = {};
+      _userReviews = [];
+      _preferences = const UserPreferences();
+    }
     notifyListeners();
   }
 
+  /// Déconnexion forcée après expiration / invalidation de la session
+  /// (retour 401 de l'API d'administration). L'écran de connexion affiche
+  /// alors un message clair via [sessionNotice].
+  Future<void> expireSession() async {
+    _sessionNotice = 'session_expired';
+    _userEmail = null;
+    notifyListeners();
+    await logout();
+  }
+
   // ------------------------------------------------------- préférences (F02)
-  Future<void> savePreferences(UserPreferences prefs,
-      {bool onboardingDone = true}) async {
+  Future<void> savePreferences(
+    UserPreferences prefs, {
+    bool onboardingDone = true,
+  }) async {
     _preferences = prefs;
     await storage.savePreferencesJson(jsonEncode(prefs.toJson()));
     await storage.setOnboardingDone(onboardingDone);
+    if (supabaseUserData != null && isLoggedIn) {
+      try {
+        await supabaseUserData!.saveProfile(prefs, consentGiven: true);
+      } catch (_) {
+        // Le cache local reste disponible hors connexion.
+      }
+    }
     notifyListeners();
   }
 
@@ -160,6 +267,13 @@ class AppState extends ChangeNotifier {
   Future<void> setLanguage(String language) async {
     _preferences = _preferences.copyWith(language: language);
     await storage.savePreferencesJson(jsonEncode(_preferences.toJson()));
+    if (supabaseUserData != null && isLoggedIn) {
+      try {
+        await supabaseUserData!.saveProfile(_preferences, consentGiven: true);
+      } catch (_) {
+        // Le cache local reste disponible hors connexion.
+      }
+    }
     notifyListeners();
   }
 
@@ -171,6 +285,16 @@ class AppState extends ChangeNotifier {
       _favoriteIds.add(placeId);
     }
     await storage.saveFavorites(_favoriteIds);
+    if (supabaseUserData != null && isLoggedIn) {
+      try {
+        await supabaseUserData!.setFavorite(
+          placeId,
+          _favoriteIds.contains(placeId),
+        );
+      } catch (_) {
+        // Garder le changement local si le réseau est indisponible.
+      }
+    }
     notifyListeners();
   }
 
@@ -180,7 +304,7 @@ class AppState extends ChangeNotifier {
     required int rating,
     required String comment,
   }) async {
-    final review = Review(
+    var review = Review(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       placeId: placeId,
       author: _userEmail ?? 'visiteur',
@@ -188,9 +312,21 @@ class AppState extends ChangeNotifier {
       comment: comment.trim(),
       createdAt: DateTime.now(),
     );
+    if (supabaseUserData != null && isLoggedIn) {
+      try {
+        review =
+            await supabaseUserData!.addReview(
+              placeId: placeId,
+              rating: review.rating,
+              comment: review.comment,
+            ) ??
+            review;
+      } catch (_) {
+        // Garder l'avis en cache local si Supabase est indisponible.
+      }
+    }
     _userReviews = [review, ..._userReviews];
-    await storage
-        .saveReviewsJson(_userReviews.map((r) => r.toJson()).toList());
+    await storage.saveReviewsJson(_userReviews.map((r) => r.toJson()).toList());
     notifyListeners();
   }
 
@@ -198,12 +334,24 @@ class AppState extends ChangeNotifier {
   Future<void> sendChat(String question, {String? city}) async {
     final text = question.trim();
     if (text.isEmpty || chatLoading) return;
-    _chatHistory.add(ChatMessage(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      isUser: true,
-      text: text,
-      createdAt: DateTime.now(),
-    ));
+    // Historique récent (borné, ordonné, rôles user/assistant uniquement)
+    // construit AVANT d'ajouter le message courant : il sert au backend et
+    // au repli local pour les salutations, le prénom et les questions de suivi.
+    final history = ChatIntentEngine.trimHistory([
+      for (final message in _chatHistory)
+        {
+          'role': message.isUser ? 'user' : 'assistant',
+          'content': message.text,
+        },
+    ]);
+    _chatHistory.add(
+      ChatMessage(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        isUser: true,
+        text: text,
+        createdAt: DateTime.now(),
+      ),
+    );
     chatLoading = true;
     notifyListeners();
     await _persistChat();
@@ -214,6 +362,7 @@ class AppState extends ChangeNotifier {
       city: city,
       language: _preferences.language,
       profile: _preferences,
+      history: history,
     );
     if (remote != null) {
       result = remote;
@@ -225,16 +374,19 @@ class AppState extends ChangeNotifier {
         places: _places,
         profile: _preferences,
         city: city,
+        history: history,
       );
     }
 
-    _chatHistory.add(ChatMessage(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      isUser: false,
-      text: result.answer,
-      sources: result.sources,
-      createdAt: DateTime.now(),
-    ));
+    _chatHistory.add(
+      ChatMessage(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        isUser: false,
+        text: result.answer,
+        sources: result.sources,
+        createdAt: DateTime.now(),
+      ),
+    );
     chatLoading = false;
     notifyListeners();
     await _persistChat();
@@ -247,8 +399,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _persistChat() async {
-    await storage
-        .saveChatHistoryJson(_chatHistory.map((m) => m.toJson()).toList());
+    await storage.saveChatHistoryJson(
+      _chatHistory.map((m) => m.toJson()).toList(),
+    );
   }
 
   // ------------------------------------------------- recommandations (F05/F06)

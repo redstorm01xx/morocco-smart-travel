@@ -23,12 +23,12 @@ class AppConstants {
   ];
 
   static const Map<String, Color> cityColors = {
-    'Casablanca': Color(0xFF4A7DD4),
-    'Marrakech': Color(0xFFC9502F),
-    'Tanger': Color(0xFF2A9D8F),
-    'Fès': Color(0xFFC08A2D),
-    'Rabat': Color(0xFF7C6BB0),
-    'Agadir': Color(0xFF2FA3B8),
+    'Casablanca': Color(0xFF687C72),
+    'Marrakech': Color(0xFFB45F3C),
+    'Tanger': Color(0xFF557B78),
+    'Fès': Color(0xFFAA7B3E),
+    'Rabat': Color(0xFF74765C),
+    'Agadir': Color(0xFF547B70),
   };
 
   static Color cityColor(String city) =>
@@ -73,8 +73,7 @@ class AppConstants {
     return (en ? enMap : fr)[category] ?? category;
   }
 
-  static String interestLabel(String key, bool en) =>
-      categoryLabel(key, en);
+  static String interestLabel(String key, bool en) => categoryLabel(key, en);
 
   /// Options de budget (F02), clés internes stables FR/EN.
   static const List<String> budgets = [

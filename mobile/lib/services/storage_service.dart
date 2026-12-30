@@ -40,7 +40,11 @@ class StorageService {
   }
 
   // --- Compte démo local -------------------------------------------------
-  Future<void> saveDemoAccount(String email, String password, bool consent) async {
+  Future<void> saveDemoAccount(
+    String email,
+    String password,
+    bool consent,
+  ) async {
     await _prefs.setString(_kEmail, email.trim().toLowerCase());
     await _prefs.setString(_kPasswordHash, demoHash(password));
     await _prefs.setBool(_kConsent, consent);
@@ -80,9 +84,7 @@ class StorageService {
     if (raw == null || raw.isEmpty) return [];
     final decoded = jsonDecode(raw);
     if (decoded is! List) return [];
-    return decoded
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .toList();
+    return decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
   // --- Historique de conversation ----------------------------------------
@@ -93,9 +95,7 @@ class StorageService {
     if (raw == null || raw.isEmpty) return [];
     final decoded = jsonDecode(raw);
     if (decoded is! List) return [];
-    return decoded
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .toList();
+    return decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
   Future<void> clearChatHistory() => _prefs.remove(_kChatHistory);

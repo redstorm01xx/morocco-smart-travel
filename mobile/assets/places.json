@@ -18,7 +18,15 @@
     "reviews_count": 1240,
     "latitude": 33.6086,
     "longitude": -7.6323,
-    "tags": ["architecture", "monument", "mer", "visite guidée", "patrimoine"]
+    "tags": [
+      "architecture",
+      "monument",
+      "mer",
+      "visite guidée",
+      "patrimoine"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/ce/Hassan_II_mosque%2C_Casablanca_2.jpg/1280px-Hassan_II_mosque%2C_Casablanca_2.jpg",
+    "image_credit": "Petar Milošević · CC-BY-SA-4.0 · Wikimedia Commons"
   },
   {
     "id": "quartier-habous",
@@ -39,7 +47,15 @@
     "reviews_count": 860,
     "latitude": 33.575,
     "longitude": -7.6,
-    "tags": ["souks", "artisanat", "gastronomie", "architecture", "shopping"]
+    "tags": [
+      "souks",
+      "artisanat",
+      "gastronomie",
+      "architecture",
+      "shopping"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Quartier_Habous_Casablanca.jpg/1280px-Quartier_Habous_Casablanca.jpg",
+    "image_credit": "Photo2023 · CC BY 4.0 · Wikimedia Commons"
   },
   {
     "id": "corniche-ain-diab",
@@ -60,7 +76,15 @@
     "reviews_count": 980,
     "latitude": 33.588,
     "longitude": -7.67,
-    "tags": ["mer", "coucher de soleil", "cafés", "promenade", "détente"]
+    "tags": [
+      "mer",
+      "coucher de soleil",
+      "cafés",
+      "promenade",
+      "détente"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Sidi_Abderrahman_island_corniche_d%27Ain_Diab_CASABLANCA_MAROCCO_%2855472642983%29.jpg/1280px-Sidi_Abderrahman_island_corniche_d%27Ain_Diab_CASABLANCA_MAROCCO_%2855472642983%29.jpg",
+    "image_credit": "Eric Salard · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "cathedrale-sacre-coeur",
@@ -81,28 +105,159 @@
     "reviews_count": 430,
     "latitude": 33.5902,
     "longitude": -7.623,
-    "tags": ["architecture", "histoire", "expositions", "patrimoine"]
+    "tags": [
+      "architecture",
+      "histoire",
+      "expositions",
+      "patrimoine"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Staircase%2C_Sacre-Coeur_Cathedral_%285280524469%29.jpg/1280px-Staircase%2C_Sacre-Coeur_Cathedral_%285280524469%29.jpg",
+    "image_credit": "Antony Stanley from Gloucester, UK · CC BY-SA 2.0 · Wikimedia Commons"
   },
   {
-    "id": "anfa-park",
-    "name_fr": "Parc Anfa",
-    "name_en": "Anfa Park",
+    "id": "place-mohammed-v-casablanca",
+    "name_fr": "Place Mohammed V",
+    "name_en": "Mohammed V Square",
+    "city": "Casablanca",
+    "category": "culture",
+    "description_fr": "Place centrale de Casablanca bordée des bâtiments officiels emblématiques de l'époque du protectorat : palais de justice, poste centrale et banques. Ses arcades, sa fontaine et ses sculptures en font le cœur administratif et postal de la ville.",
+    "description_en": "Casablanca's central square lined with emblematic Protectorate-era official buildings: law courts, main post office and banks. Its arcades, fountain and sculptures make it the city's administrative and postal heart.",
+    "hours_fr": "Accès libre toute la journée",
+    "hours_en": "Open access all day",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Boulevard Mohammed V, Casablanca",
+    "address_en": "Mohammed V Boulevard, Casablanca",
+    "rating": 4.4,
+    "reviews_count": 690,
+    "latitude": 33.5943,
+    "longitude": -7.6187,
+    "tags": [
+      "architecture",
+      "place",
+      "histoire",
+      "fontaine",
+      "centre-ville"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Place_Mohammed_V_-_Casablanca_-_2022.jpg/1280px-Place_Mohammed_V_-_Casablanca_-_2022.jpg",
+    "image_credit": "Hamza Izourane · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "musee-judaisme-marocain",
+    "name_fr": "Musée du Judaïsme Marocain",
+    "name_en": "Museum of Moroccan Judaism",
+    "city": "Casablanca",
+    "category": "culture",
+    "description_fr": "Unique musée juif du monde arabe, installé dans une villa art déco du quartier Oasis. Il retrace l'histoire des communautés juives du Maroc à travers une synagogue reconstituée, des objets rituels, des costumes et des photographies.",
+    "description_en": "The only Jewish museum in the Arab world, housed in an Art Deco villa in the Oasis district. It retraces the history of Morocco's Jewish communities through a reconstructed synagogue, ritual objects, costumes and photographs.",
+    "hours_fr": "Mardi au dimanche, de 10h à 17h environ",
+    "hours_en": "Tuesday to Sunday, roughly 10am to 5pm",
+    "price_fr": "Payant (tarif modique)",
+    "price_en": "Paid (small fee)",
+    "price_level": 1,
+    "address_fr": "Rue Chasseur Jules Gros, Oasis, Casablanca",
+    "address_en": "Jules Gros Street, Oasis, Casablanca",
+    "rating": 4.6,
+    "reviews_count": 380,
+    "latitude": 33.5597,
+    "longitude": -7.6569,
+    "tags": [
+      "musée",
+      "histoire",
+      "judaïsme",
+      "patrimoine",
+      "insolite"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Moroccan_Jewish_Museum%2C_Casablanca_Morocco.jpg/1280px-Moroccan_Jewish_Museum%2C_Casablanca_Morocco.jpg",
+    "image_credit": "Osama Shukir Muhammed Amin FRCP(Glasg) · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "parc-ligue-arabe",
+    "name_fr": "Parc de la Ligue Arabe",
+    "name_en": "Arab League Park",
     "city": "Casablanca",
     "category": "nature",
-    "description_fr": "Grand parc urbain de Casablanca offrant des espaces verts étendus, des aires de jeux et des chemins de promenade. C'est une respiration verte appréciée des familles casablancaises, loin de l'agitation du centre-ville.",
-    "description_en": "A large urban park in Casablanca with wide green spaces, playgrounds and walking paths. A green breath of fresh air appreciated by local families, away from downtown bustle.",
-    "hours_fr": "Tous les jours, horaires d'ouverture affichés à l'entrée",
-    "hours_en": "Daily, opening hours posted at the entrance",
-    "price_fr": "Abordable",
-    "price_en": "Affordable",
+    "description_fr": "Plus grand parc du centre de Casablanca, dessiné dès 1916 par Albert Laprade autour d'une pergola formée des arches de l'ancienne prison d'Anfa. Allées de palmiers, fontaines et œuvres d'art contemporain en font une oasis au cœur de la ville.",
+    "description_en": "Downtown Casablanca's largest park, designed in 1916 by Albert Laprade around a pergola built from the arches of the former Anfa prison. Palm-lined alleys, fountains and contemporary artworks make it an oasis in the heart of the city.",
+    "hours_fr": "Tous les jours, de 8h30 à 19h environ",
+    "hours_en": "Daily, roughly 8:30am to 7pm",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Boulevard Hassan II, Casablanca",
+    "address_en": "Hassan II Boulevard, Casablanca",
+    "rating": 4.4,
+    "reviews_count": 720,
+    "latitude": 33.5785,
+    "longitude": -7.6055,
+    "tags": [
+      "parc",
+      "promenade",
+      "fontaines",
+      "détente",
+      "art"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Parc_de_la_Ligue_arabe_Casablanca.jpg/1280px-Parc_de_la_Ligue_arabe_Casablanca.jpg",
+    "image_credit": "mustapha ennaimi · CC BY 2.0 · Wikimedia Commons"
+  },
+  {
+    "id": "marche-central-casablanca",
+    "name_fr": "Marché Central",
+    "name_en": "Central Market",
+    "city": "Casablanca",
+    "category": "gastronomie",
+    "description_fr": "Halles du marché central de Casablanca, temple des produits frais de l'Atlantique : poissons et fruits de mer, épices, fruits et légumes. Les petits restaurants grillent sur place les prises du jour pour les habitués.",
+    "description_en": "Casablanca's central market halls, a temple of Atlantic fresh produce: fish and seafood, spices, fruit and vegetables. Small restaurants grill the day's catch on the spot for regulars.",
+    "hours_fr": "Tous les jours, de 6h à 19h environ",
+    "hours_en": "Daily, roughly 6am to 7pm",
+    "price_fr": "Gratuit (accès) ; achats payants",
+    "price_en": "Free (access); paid purchases",
     "price_level": 1,
-    "address_fr": "Anfa, Casablanca",
-    "address_en": "Anfa, Casablanca",
+    "address_fr": "Avenue Mohammed V, Casablanca",
+    "address_en": "Mohammed V Avenue, Casablanca",
     "rating": 4.3,
-    "reviews_count": 512,
-    "latitude": 33.5705,
-    "longitude": -7.662,
-    "tags": ["parc", "famille", "promenade", "nature", "détente"]
+    "reviews_count": 540,
+    "latitude": 33.5945,
+    "longitude": -7.6165,
+    "tags": [
+      "marché",
+      "gastronomie",
+      "poisson",
+      "épices",
+      "produits frais"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/%CE%9A%CE%B5%CE%BD%CF%84%CF%81%CE%B9%CE%BA%CE%AE_%CE%91%CE%B3%CE%BF%CF%81%CE%AC_%CE%9A%CE%B1%CE%B6%CE%B1%CE%BC%CF%80%CE%BB%CE%AC%CE%BD%CE%BA%CE%B1_1821.jpg/1280px-%CE%9A%CE%B5%CE%BD%CF%84%CF%81%CE%B9%CE%BA%CE%AE_%CE%91%CE%B3%CE%BF%CF%81%CE%AC_%CE%9A%CE%B1%CE%B6%CE%B1%CE%BC%CF%80%CE%BB%CE%AC%CE%BD%CE%BA%CE%B1_1821.jpg",
+    "image_credit": "C messier · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "ricks-cafe-casablanca",
+    "name_fr": "Rick's Café",
+    "name_en": "Rick's Café",
+    "city": "Casablanca",
+    "category": "gastronomie",
+    "description_fr": "Restaurant-bar inspiré du café du film Casablanca (1942), aménagé dans un ancien entrepôt entre la médina et le port. Piano bar, cuisine internationale et ambiance des années 40 pour une soirée hors du temps.",
+    "description_en": "A restaurant-bar inspired by the café in the film Casablanca (1942), set in a former warehouse between the medina and the port. Piano bar, international cuisine and 1940s atmosphere for a timeless evening.",
+    "hours_fr": "Tous les jours, de la fin d'après-midi à minuit environ",
+    "hours_en": "Daily, late afternoon to roughly midnight",
+    "price_fr": "Payant (restaurant, prix élevés)",
+    "price_en": "Paid (restaurant, high prices)",
+    "price_level": 2,
+    "address_fr": "1, boulevard Sour Jdid, Casablanca",
+    "address_en": "1 Sour Jdid Boulevard, Casablanca",
+    "rating": 4.5,
+    "reviews_count": 980,
+    "latitude": 33.6015,
+    "longitude": -7.6215,
+    "tags": [
+      "restaurant",
+      "cinéma",
+      "piano-bar",
+      "soirée",
+      "ambiance"
+    ],
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Rickscafe_casablanca.jpg",
+    "image_credit": "Tchekhov · Public domain · Wikimedia Commons"
   },
   {
     "id": "jemaa-el-fna",
@@ -123,7 +278,15 @@
     "reviews_count": 5210,
     "latitude": 31.6258,
     "longitude": -7.9891,
-    "tags": ["médina", "gastronomie", "UNESCO", "ambiance", "marché"]
+    "tags": [
+      "médina",
+      "gastronomie",
+      "UNESCO",
+      "ambiance",
+      "marché"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Djemaa_el_Fna.jpg/1280px-Djemaa_el_Fna.jpg",
+    "image_credit": "Boris Macek · CC BY-SA 3.0 · Wikimedia Commons"
   },
   {
     "id": "jardin-majorelle",
@@ -144,7 +307,15 @@
     "reviews_count": 3890,
     "latitude": 31.6417,
     "longitude": -7.9932,
-    "tags": ["jardin", "botanique", "photographie", "détente", "art"]
+    "tags": [
+      "jardin",
+      "botanique",
+      "photographie",
+      "détente",
+      "art"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Le_jardin_des_majorelle_40.JPG/1280px-Le_jardin_des_majorelle_40.JPG",
+    "image_credit": "Viault · CC BY-SA 3.0 · Wikimedia Commons"
   },
   {
     "id": "palais-bahia",
@@ -165,7 +336,15 @@
     "reviews_count": 2340,
     "latitude": 31.6214,
     "longitude": -7.9837,
-    "tags": ["palais", "architecture", "histoire", "zellige", "patrimoine"]
+    "tags": [
+      "palais",
+      "architecture",
+      "histoire",
+      "zellige",
+      "patrimoine"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Bahia_Palace_large_court.jpg/1280px-Bahia_Palace_large_court.jpg",
+    "image_credit": "Val Traveler · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "souks-medina-marrakech",
@@ -186,7 +365,15 @@
     "reviews_count": 4120,
     "latitude": 31.631,
     "longitude": -7.981,
-    "tags": ["souks", "artisanat", "shopping", "marchandage", "épices"]
+    "tags": [
+      "souks",
+      "artisanat",
+      "shopping",
+      "marchandage",
+      "épices"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Souks_Marrakech_120.JPG/1280px-Souks_Marrakech_120.JPG",
+    "image_credit": "Arnaud 25 · CC BY-SA 3.0 · Wikimedia Commons"
   },
   {
     "id": "tombeaux-saadiens",
@@ -207,7 +394,14 @@
     "reviews_count": 1870,
     "latitude": 31.6173,
     "longitude": -7.9864,
-    "tags": ["histoire", "patrimoine", "architecture", "dynastie saadienne"]
+    "tags": [
+      "histoire",
+      "patrimoine",
+      "architecture",
+      "dynastie saadienne"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Saadian_Tombs_1044-HDR.jpg/1280px-Saadian_Tombs_1044-HDR.jpg",
+    "image_credit": "C messier · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "koutoubia",
@@ -228,7 +422,130 @@
     "reviews_count": 2980,
     "latitude": 31.6237,
     "longitude": -7.9939,
-    "tags": ["monument", "architecture", "photographie", "médina"]
+    "tags": [
+      "monument",
+      "architecture",
+      "photographie",
+      "médina"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Koutoubia_minaret_from_the_city.JPG/1280px-Koutoubia_minaret_from_the_city.JPG",
+    "image_credit": "Schorle · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "jardins-agdal-marrakech",
+    "name_fr": "Jardins de l'Agdal",
+    "name_en": "Agdal Gardens",
+    "city": "Marrakech",
+    "category": "nature",
+    "description_fr": "Vaste verger royal créé au XIIe siècle sous les Almohades, au pied des remparts sud de la médina. Oliviers, grenadiers et bassins d'irrigation offrent une promenade ombragée avec l'Atlas enneigé en toile de fond.",
+    "description_en": "A vast royal orchard created in the 12th century under the Almohads, at the foot of the medina's southern ramparts. Olive trees, pomegranates and irrigation basins offer a shaded stroll with the snowy Atlas behind.",
+    "hours_fr": "Accès libre selon les zones ouvertes du site",
+    "hours_en": "Open access depending on open areas of the site",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Porte de l'Agdal, Marrakech",
+    "address_en": "Agdal Gate, Marrakech",
+    "rating": 4.3,
+    "reviews_count": 610,
+    "latitude": 31.611,
+    "longitude": -7.973,
+    "tags": [
+      "jardin",
+      "verger",
+      "remparts",
+      "panorama",
+      "promenade"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Maroc_Marrakech_Agdal_Luc_Viatour_2_%28cropped_for_pavilion%29.jpg/1280px-Maroc_Marrakech_Agdal_Luc_Viatour_2_%28cropped_for_pavilion%29.jpg",
+    "image_credit": "No machine-readable author provided. Lviatour assumed (based on copyright claims · CC BY-SA 3.0 · Wikimedia Commons"
+  },
+  {
+    "id": "musee-ysl-marrakech",
+    "name_fr": "Musée Yves Saint Laurent Marrakech",
+    "name_en": "Yves Saint Laurent Museum Marrakech",
+    "city": "Marrakech",
+    "category": "culture",
+    "description_fr": "Musée en briques de terre cuite inauguré en 2017 rue Yves Saint Laurent, à deux pas du Jardin Majorelle. Il présente des robes haute couture, des dessins et des archives du couturier, amoureux fidèle de Marrakech.",
+    "description_en": "A terracotta-brick museum opened in 2017 on Yves Saint Laurent Street, steps from the Majorelle Garden. It presents haute-couture dresses, drawings and archives of the couturier, a devoted lover of Marrakech.",
+    "hours_fr": "Tous les jours, de 10h à 18h environ",
+    "hours_en": "Daily, roughly 10am to 6pm",
+    "price_fr": "Payant",
+    "price_en": "Paid",
+    "price_level": 2,
+    "address_fr": "Rue Yves Saint Laurent, Marrakech",
+    "address_en": "Yves Saint Laurent Street, Marrakech",
+    "rating": 4.6,
+    "reviews_count": 1120,
+    "latitude": 31.6416,
+    "longitude": -7.992,
+    "tags": [
+      "musée",
+      "mode",
+      "art",
+      "haute couture",
+      "photographie"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Architetti_studio_ko%2C_museo_YSL_a_Marrakech.jpg/1280px-Architetti_studio_ko%2C_museo_YSL_a_Marrakech.jpg",
+    "image_credit": "Pivari · CC BY 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "palmeraie-marrakech",
+    "name_fr": "Palmeraie de Marrakech",
+    "name_en": "Marrakech Palmeraie",
+    "city": "Marrakech",
+    "category": "aventure",
+    "description_fr": "Palmeraie de plus de 100 000 palmiers au nord de Marrakech, traversée par des pistes de terre. Balades à cheval ou en quad, riads cachés et vues sur l'Atlas en font l'échappée nature favorite des Marrakchis le week-end.",
+    "description_en": "A palm grove of over 100,000 palms north of Marrakech, crossed by dirt tracks. Horse or quad rides, hidden riads and Atlas views make it Marrakech residents' favourite weekend nature escape.",
+    "hours_fr": "Accès libre toute la journée (activités sur réservation)",
+    "hours_en": "Open access all day (activities by booking)",
+    "price_fr": "Gratuit (accès) ; activités payantes",
+    "price_en": "Free (access); paid activities",
+    "price_level": 1,
+    "address_fr": "Au nord de Marrakech (route de Fès)",
+    "address_en": "North of Marrakech (Fès road)",
+    "rating": 4.4,
+    "reviews_count": 830,
+    "latitude": 31.685,
+    "longitude": -8.03,
+    "tags": [
+      "palmiers",
+      "quad",
+      "cheval",
+      "nature",
+      "excursion"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Palmeraie_de_Marrakech.JPG/1280px-Palmeraie_de_Marrakech.JPG",
+    "image_credit": "Alex · CC BY-SA 3.0 · Wikimedia Commons"
+  },
+  {
+    "id": "dar-si-said-marrakech",
+    "name_fr": "Musée Dar Si Said",
+    "name_en": "Dar Si Said Museum",
+    "city": "Marrakech",
+    "category": "artisanat",
+    "description_fr": "Palais du XIXe siècle transformé en musée des arts décoratifs marocains : tapis berbères, céramiques, bijoux et vêtements traditionnels sont exposés dans des cours pavées de zellige autour d'un jardin d'orangers.",
+    "description_en": "A 19th-century palace turned museum of Moroccan decorative arts: Berber carpets, ceramics, jewellery and traditional clothing displayed in zellige-paved courtyards around an orange-tree garden.",
+    "hours_fr": "Tous les jours, de 9h à 18h environ",
+    "hours_en": "Daily, roughly 9am to 6pm",
+    "price_fr": "Payant (tarif modique)",
+    "price_en": "Paid (small fee)",
+    "price_level": 1,
+    "address_fr": "Rue Riad Zitoune el Jdid, Marrakech",
+    "address_en": "Riyad Zitoune el Jdid Street, Marrakech",
+    "rating": 4.4,
+    "reviews_count": 760,
+    "latitude": 31.6188,
+    "longitude": -7.9835,
+    "tags": [
+      "musée",
+      "artisanat",
+      "tapis",
+      "zellige",
+      "palais"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Dar_Si_Said_1465.jpg/1280px-Dar_Si_Said_1465.jpg",
+    "image_credit": "C messier · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "kasbah-tanger",
@@ -249,7 +566,15 @@
     "reviews_count": 1120,
     "latitude": 35.7865,
     "longitude": -5.8125,
-    "tags": ["kasbah", "vue panoramique", "musée", "histoire", "détroit"]
+    "tags": [
+      "kasbah",
+      "vue panoramique",
+      "musée",
+      "histoire",
+      "détroit"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Place_de_la_Kasbah_Tanger_Marokko.jpg/1280px-Place_de_la_Kasbah_Tanger_Marokko.jpg",
+    "image_credit": "Herbert wie · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "cap-spartel",
@@ -270,7 +595,15 @@
     "reviews_count": 940,
     "latitude": 35.7895,
     "longitude": -5.9231,
-    "tags": ["nature", "panorama", "randonnée", "phare", "mer"]
+    "tags": [
+      "nature",
+      "panorama",
+      "randonnée",
+      "phare",
+      "mer"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Faro_del_cabo_Espartel%2C_Marruecos%2C_2015-12-11%2C_DD_02.JPG/1280px-Faro_del_cabo_Espartel%2C_Marruecos%2C_2015-12-11%2C_DD_02.JPG",
+    "image_credit": "Diego Delso · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "grottes-hercule",
@@ -291,7 +624,15 @@
     "reviews_count": 1330,
     "latitude": 35.7585,
     "longitude": -5.9387,
-    "tags": ["grottes", "mythologie", "mer", "nature", "panorama"]
+    "tags": [
+      "grottes",
+      "mythologie",
+      "mer",
+      "nature",
+      "panorama"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Cuevas_de_H%C3%A9rcules%2C_Cabo_Espartel%2C_Marruecos%2C_2015-12-11%2C_DD_07-09_HDR.JPG/1280px-Cuevas_de_H%C3%A9rcules%2C_Cabo_Espartel%2C_Marruecos%2C_2015-12-11%2C_DD_07-09_HDR.JPG",
+    "image_credit": "Diego Delso · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "medina-tanger",
@@ -312,7 +653,15 @@
     "reviews_count": 760,
     "latitude": 35.784,
     "longitude": -5.809,
-    "tags": ["médina", "artisanat", "shopping", "histoire", "cafés"]
+    "tags": [
+      "médina",
+      "artisanat",
+      "shopping",
+      "histoire",
+      "cafés"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Tangier_Medina_%2840115238324%29.jpg/1280px-Tangier_Medina_%2840115238324%29.jpg",
+    "image_credit": "Travel4Brews · CC BY 2.0 · Wikimedia Commons"
   },
   {
     "id": "cafe-hafa",
@@ -333,7 +682,131 @@
     "reviews_count": 1540,
     "latitude": 35.791,
     "longitude": -5.807,
-    "tags": ["café", "thé à la menthe", "vue panoramique", "littérature", "détente"]
+    "tags": [
+      "café",
+      "thé à la menthe",
+      "vue panoramique",
+      "littérature",
+      "détente"
+    ],
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Caf%C3%A9_Hafa.jpg",
+    "image_credit": "Alerumi · CC BY 2.0 · Wikimedia Commons"
+  },
+  {
+    "id": "grand-socco-tanger",
+    "name_fr": "Grand Socco",
+    "name_en": "Grand Socco",
+    "city": "Tanger",
+    "category": "culture",
+    "description_fr": "Grande place de Tanger à la jonction de la médina et de la ville nouvelle, à l'ancienne porte Bab el Fahs. Cafés historiques, hôtel Continental et animation constante dessinent le seuil entre l'ancienne et la nouvelle Tanger.",
+    "description_en": "Tangier's great square at the junction of the medina and the new town, at the former Bab el Fahs gate. Historic cafés, the Continental hotel and constant bustle form the threshold between old and new Tangier.",
+    "hours_fr": "Accès libre toute la journée",
+    "hours_en": "Open access all day",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Place du Grand Socco, Tanger",
+    "address_en": "Grand Socco Square, Tangier",
+    "rating": 4.4,
+    "reviews_count": 910,
+    "latitude": 35.7847,
+    "longitude": -5.8139,
+    "tags": [
+      "place",
+      "médina",
+      "cafés",
+      "histoire",
+      "porte"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Grand_Socco_Tangier.jpg/1280px-Grand_Socco_Tangier.jpg",
+    "image_credit": "Chris Yunker · CC BY-SA 2.0 · Wikimedia Commons"
+  },
+  {
+    "id": "parc-perdicaris-tanger",
+    "name_fr": "Parc Perdicaris",
+    "name_en": "Perdicaris Park",
+    "city": "Tanger",
+    "category": "nature",
+    "description_fr": "Grand parc boisé du plateau Rmilat, ancienne propriété d'Ion Perdicaris, millionnaire américain enlevé en 1904. Chênes-lièges géants, allées ombragées et palais au sommet offrent une vue sur le détroit de Gibraltar.",
+    "description_en": "A large wooded park on the Rmilat plateau, former estate of Ion Perdicaris, the American millionaire kidnapped in 1904. Giant cork oaks, shaded alleys and a hilltop palace overlook the Strait of Gibraltar.",
+    "hours_fr": "Tous les jours, de 8h au coucher du soleil environ",
+    "hours_en": "Daily, roughly 8am to sunset",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Plateau Rmilat, Tanger",
+    "address_en": "Rmilat plateau, Tangier",
+    "rating": 4.5,
+    "reviews_count": 640,
+    "latitude": 35.778,
+    "longitude": -5.826,
+    "tags": [
+      "forêt",
+      "parc",
+      "panorama",
+      "promenade",
+      "détroit"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Perdicares_palace_Tangier.jpg/1280px-Perdicares_palace_Tangier.jpg",
+    "image_credit": "Alae fahmi · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "plage-achakar-tanger",
+    "name_fr": "Plage d'Achakar",
+    "name_en": "Achakar Beach",
+    "city": "Tanger",
+    "category": "plage",
+    "description_fr": "Plage de sable fin au nord des grottes d'Hercule, face à l'Atlantique, plus sauvage que les plages urbaines de Tanger. Baignade, couchers de soleil spectaculaires et ambiance familiale aux beaux jours.",
+    "description_en": "A fine-sand beach north of the Caves of Hercules, facing the Atlantic, wilder than Tangier's urban beaches. Swimming, spectacular sunsets and a family atmosphere in fine weather.",
+    "hours_fr": "Accès libre toute la journée",
+    "hours_en": "Open access all day",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Achakar, route du Cap Spartel, Tanger",
+    "address_en": "Achakar, Cape Spartel road, Tangier",
+    "rating": 4.5,
+    "reviews_count": 780,
+    "latitude": 35.7605,
+    "longitude": -5.933,
+    "tags": [
+      "plage",
+      "océan",
+      "baignade",
+      "coucher de soleil",
+      "nature"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Achakar_beach_tangier_city_Morroco.JPG/1280px-Achakar_beach_tangier_city_Morroco.JPG",
+    "image_credit": "Belrhadiyassin · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "cafe-de-paris-tanger",
+    "name_fr": "Café de Paris",
+    "name_en": "Café de Paris",
+    "city": "Tanger",
+    "category": "gastronomie",
+    "description_fr": "Café historique du Grand Socco fondé en 1924, repaire des écrivains et des voyageurs de la Tanger cosmopolite. Sa terrasse sur la place sert thé à la menthe et petits déjeuners face à l'animation de la médina.",
+    "description_en": "A historic Grand Socco café founded in 1924, haunt of writers and travellers of cosmopolitan Tangier. Its terrace on the square serves mint tea and breakfasts facing the medina's bustle.",
+    "hours_fr": "Tous les jours, de 7h à 23h environ",
+    "hours_en": "Daily, roughly 7am to 11pm",
+    "price_fr": "Abordable (consommations)",
+    "price_en": "Affordable (drinks)",
+    "price_level": 1,
+    "address_fr": "Place du Grand Socco, Tanger",
+    "address_en": "Grand Socco Square, Tangier",
+    "rating": 4.3,
+    "reviews_count": 690,
+    "latitude": 35.7853,
+    "longitude": -5.8132,
+    "tags": [
+      "café",
+      "thé à la menthe",
+      "terrasse",
+      "histoire",
+      "littérature"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Gran_Cafe_de_Paris%2C_Tanger.jpg/1280px-Gran_Cafe_de_Paris%2C_Tanger.jpg",
+    "image_credit": "Nicolas Vigier · CC0 · Wikimedia Commons"
   },
   {
     "id": "bab-boujeloud-medina-fes",
@@ -354,7 +827,15 @@
     "reviews_count": 1760,
     "latitude": 34.0622,
     "longitude": -4.9839,
-    "tags": ["médina", "UNESCO", "patrimoine", "histoire", "artisanat"]
+    "tags": [
+      "médina",
+      "UNESCO",
+      "patrimoine",
+      "histoire",
+      "artisanat"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Bab_Bou_Jeloud_%28Fes%2C_Marocco%29.jpg/1280px-Bab_Bou_Jeloud_%28Fes%2C_Marocco%29.jpg",
+    "image_credit": "Petar Milošević · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "madrasa-bou-inania",
@@ -375,7 +856,15 @@
     "reviews_count": 890,
     "latitude": 34.0639,
     "longitude": -4.9833,
-    "tags": ["architecture", "histoire", "zellige", "patrimoine", "mérinides"]
+    "tags": [
+      "architecture",
+      "histoire",
+      "zellige",
+      "patrimoine",
+      "mérinides"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Main_courtyard_of_Bou_Inania_Madrasa%2C_Fez%2C_Marocco.jpg/1280px-Main_courtyard_of_Bou_Inania_Madrasa%2C_Fez%2C_Marocco.jpg",
+    "image_credit": "Petar Milošević · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "tannerie-chouara",
@@ -396,7 +885,14 @@
     "reviews_count": 1210,
     "latitude": 34.0653,
     "longitude": -4.9772,
-    "tags": ["artisanat", "cuir", "tradition", "photographie"]
+    "tags": [
+      "artisanat",
+      "cuir",
+      "tradition",
+      "photographie"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Chouara_Tannery_-_154_-_Marokko_Handybilder_2018_-_Fes_%2827347707917%29.jpg/1280px-Chouara_Tannery_-_154_-_Marokko_Handybilder_2018_-_Fes_%2827347707917%29.jpg",
+    "image_credit": "Uwe Brodrecht · CC BY-SA 2.0 · Wikimedia Commons"
   },
   {
     "id": "universite-al-quaraouiyine",
@@ -417,7 +913,14 @@
     "reviews_count": 1020,
     "latitude": 34.0645,
     "longitude": -4.9769,
-    "tags": ["histoire", "patrimoine", "UNESCO", "architecture"]
+    "tags": [
+      "histoire",
+      "patrimoine",
+      "UNESCO",
+      "architecture"
+    ],
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/74/University_of_Al_Qaraouiyine.jpg",
+    "image_credit": "Abdel Hassouni · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "jardin-jnan-sbil",
@@ -438,7 +941,130 @@
     "reviews_count": 640,
     "latitude": 34.058,
     "longitude": -4.984,
-    "tags": ["jardin", "promenade", "détente", "nature"]
+    "tags": [
+      "jardin",
+      "promenade",
+      "détente",
+      "nature"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/%D8%AC%D9%86%D8%A7%D9%86_%D8%A7%D9%84%D8%B3%D8%A8%D9%8A%D9%84_%D8%A8%D9%81%D8%A7%D8%B3.jpg/1280px-%D8%AC%D9%86%D8%A7%D9%86_%D8%A7%D9%84%D8%B3%D8%A8%D9%8A%D9%84_%D8%A8%D9%81%D8%A7%D8%B3.jpg",
+    "image_credit": "Hajji lahcen · CC0 · Wikimedia Commons"
+  },
+  {
+    "id": "musee-nejjarine-fes",
+    "name_fr": "Musée Nejjarine",
+    "name_en": "Nejjarine Museum",
+    "city": "Fès",
+    "category": "artisanat",
+    "description_fr": "Ancien fondouk du XVIIIe siècle reconverti en musée des arts et métiers du bois. Sa cour centrale, fermée par des balcons de moucharabieh, expose meubles, portes sculptées et outils des menuisiers de Fès.",
+    "description_en": "An 18th-century fondouk converted into a museum of wood arts and crafts. Its central courtyard, closed by moucharabieh balconies, exhibits furniture, carved doors and Fès woodworkers' tools.",
+    "hours_fr": "Tous les jours, de 9h à 17h environ",
+    "hours_en": "Daily, roughly 9am to 5pm",
+    "price_fr": "Payant (tarif modique)",
+    "price_en": "Paid (small fee)",
+    "price_level": 1,
+    "address_fr": "Place Nejjarine, Fès el-Bali",
+    "address_en": "Nejjarine Square, Fès el-Bali",
+    "rating": 4.5,
+    "reviews_count": 580,
+    "latitude": 34.0648,
+    "longitude": -4.9847,
+    "tags": [
+      "musée",
+      "bois",
+      "fondouk",
+      "artisanat",
+      "architecture"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/%D9%81%D9%86%D8%AF%D9%82_%D8%A7%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D9%8A%D9%86_%D8%A8%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D9%82%D8%A9_%D9%84%D9%81%D8%A7%D8%B3_-_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8.jpg/1280px-%D9%81%D9%86%D8%AF%D9%82_%D8%A7%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D9%8A%D9%86_%D8%A8%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D9%82%D8%A9_%D9%84%D9%81%D8%A7%D8%B3_-_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8.jpg",
+    "image_credit": "Oumaima Loudini · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "tombeaux-merinides-fes",
+    "name_fr": "Tombeaux Mérinides",
+    "name_en": "Marinid Tombs",
+    "city": "Fès",
+    "category": "culture",
+    "description_fr": "Ruines des tombeaux des sultans mérinides (XIVe-XVe siècles) sur la colline de Borj Nord, au nord de Fès el-Bali. Les colonnes brisées offrent l'un des plus beaux panoramas sur la médina et ses minarets.",
+    "description_en": "Ruins of the Marinid sultans' tombs (14th-15th centuries) on the Borj Nord hill, north of Fès el-Bali. The broken columns offer one of the finest panoramas over the medina and its minarets.",
+    "hours_fr": "Accès libre toute la journée",
+    "hours_en": "Open access all day",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Colline de Borj Nord, Fès",
+    "address_en": "Borj Nord hill, Fès",
+    "rating": 4.4,
+    "reviews_count": 470,
+    "latitude": 34.0683,
+    "longitude": -4.9906,
+    "tags": [
+      "ruines",
+      "panorama",
+      "histoire",
+      "mérinides",
+      "coucher de soleil"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Marinid_Tombs_in_April_2016_1.jpg/1280px-Marinid_Tombs_in_April_2016_1.jpg",
+    "image_credit": "Mx. Granger · CC0 · Wikimedia Commons"
+  },
+  {
+    "id": "dar-batha-fes",
+    "name_fr": "Musée Dar Batha",
+    "name_en": "Dar Batha Museum",
+    "city": "Fès",
+    "category": "culture",
+    "description_fr": "Palais de Dar Batha (fin XIXe siècle), résidence d'été des sultans, devenu musée des arts traditionnels. Collections de faïences bleues de Fès, costumes et manuscrits y sont présentés dans des salles aux plafonds peints.",
+    "description_en": "The Dar Batha Palace (late 19th century), former summer residence of the sultans, now a museum of traditional arts. Collections of Fès blue faience, costumes and manuscripts are shown in its painted-ceiling halls.",
+    "hours_fr": "Tous les jours sauf le mardi, de 9h à 17h environ",
+    "hours_en": "Open daily except Tuesday, roughly 9am to 5pm",
+    "price_fr": "Payant (tarif modique)",
+    "price_en": "Paid (small fee)",
+    "price_level": 1,
+    "address_fr": "Place de l'Istiqlal, Fès",
+    "address_en": "Istiqlal Square, Fès",
+    "rating": 4.4,
+    "reviews_count": 390,
+    "latitude": 34.0609,
+    "longitude": -4.983,
+    "tags": [
+      "musée",
+      "palais",
+      "faïence",
+      "patrimoine",
+      "arts"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Dar_Batha_DSCF2861.jpg/1280px-Dar_Batha_DSCF2861.jpg",
+    "image_credit": "R Prazeres · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "borj-nord-fes",
+    "name_fr": "Borj Nord",
+    "name_en": "Borj Nord",
+    "city": "Fès",
+    "category": "culture",
+    "description_fr": "Fortification saadienne du XVIe siècle dominant Fès el-Bali depuis la colline nord, aujourd'hui musée des armes. Sa terrasse offre une vue plongeante sur la médina, la plus ancienne ville de Fès.",
+    "description_en": "A 16th-century Saadian fortification overlooking Fès el-Bali from the northern hill, now a museum of arms. Its terrace offers a plunging view over the medina, Fès's oldest city.",
+    "hours_fr": "Tous les jours, de 9h à 17h environ",
+    "hours_en": "Daily, roughly 9am to 5pm",
+    "price_fr": "Payant (tarif modique)",
+    "price_en": "Paid (small fee)",
+    "price_level": 1,
+    "address_fr": "Colline de Borj Nord, Fès",
+    "address_en": "Borj Nord hill, Fès",
+    "rating": 4.5,
+    "reviews_count": 520,
+    "latitude": 34.0685,
+    "longitude": -4.991,
+    "tags": [
+      "forteresse",
+      "musée",
+      "panorama",
+      "histoire",
+      "saadienne"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Borj_Nord-Fes-Morocco.jpg/1280px-Borj_Nord-Fes-Morocco.jpg",
+    "image_credit": "Zipampa · CC BY-SA 3.0 · Wikimedia Commons"
   },
   {
     "id": "kasbah-oudayas",
@@ -459,7 +1085,15 @@
     "reviews_count": 2140,
     "latitude": 34.0317,
     "longitude": -6.8357,
-    "tags": ["kasbah", "vue panoramique", "architecture", "photographie", "histoire"]
+    "tags": [
+      "kasbah",
+      "vue panoramique",
+      "architecture",
+      "photographie",
+      "histoire"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Kasbah_Oudayas_exterior.jpg/1280px-Kasbah_Oudayas_exterior.jpg",
+    "image_credit": "Davide Cesare Veniani · CC BY-SA 3.0 · Wikimedia Commons"
   },
   {
     "id": "tour-hassan-rabat",
@@ -480,7 +1114,15 @@
     "reviews_count": 1670,
     "latitude": 34.0242,
     "longitude": -6.8208,
-    "tags": ["monument", "histoire", "almohade", "architecture", "patrimoine"]
+    "tags": [
+      "monument",
+      "histoire",
+      "almohade",
+      "architecture",
+      "patrimoine"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Hassan_Tower%2C_Rabat%2C_Marocco_%28%D8%B5%D9%88%D9%85%D8%B9%D8%A9_%D8%AD%D8%B3%D8%A7%D9%86_%29.jpg/1280px-Hassan_Tower%2C_Rabat%2C_Marocco_%28%D8%B5%D9%88%D9%85%D8%B9%D8%A9_%D8%AD%D8%B3%D8%A7%D9%86_%29.jpg",
+    "image_credit": "Petar Milošević · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "mausolee-mohammed-v",
@@ -501,7 +1143,14 @@
     "reviews_count": 1180,
     "latitude": 34.0222,
     "longitude": -6.8224,
-    "tags": ["monument", "histoire", "marbre", "patrimoine"]
+    "tags": [
+      "monument",
+      "histoire",
+      "marbre",
+      "patrimoine"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Morocco_-_Mausoleum_of_Mohammed_V.jpg/1280px-Morocco_-_Mausoleum_of_Mohammed_V.jpg",
+    "image_credit": "P. Hughes · CC BY 4.0 · Wikimedia Commons"
   },
   {
     "id": "chellah-rabat",
@@ -522,7 +1171,15 @@
     "reviews_count": 980,
     "latitude": 34.0063,
     "longitude": -6.8192,
-    "tags": ["ruines", "histoire", "nature", "cigognes", "patrimoine"]
+    "tags": [
+      "ruines",
+      "histoire",
+      "nature",
+      "cigognes",
+      "patrimoine"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Roman_Ruins_Zawiya_Chellah_Rabat_Nov25_A7CR_08989.jpg/1280px-Roman_Ruins_Zawiya_Chellah_Rabat_Nov25_A7CR_08989.jpg",
+    "image_credit": "This Photo was taken by Timothy A. Gonsalves . Feel free to use my photos, but p · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "marina-bouregreg",
@@ -543,7 +1200,130 @@
     "reviews_count": 720,
     "latitude": 34.033,
     "longitude": -6.83,
-    "tags": ["croisière", "fleuve", "coucher de soleil", "promenade", "détente"]
+    "tags": [
+      "croisière",
+      "fleuve",
+      "coucher de soleil",
+      "promenade",
+      "détente"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/03032012-Marina_de_Rabat-Sal%C3%A9_%286805763132%29.jpg/1280px-03032012-Marina_de_Rabat-Sal%C3%A9_%286805763132%29.jpg",
+    "image_credit": "WiLPrZ from Rabat, Maroc · CC BY-SA 2.0 · Wikimedia Commons"
+  },
+  {
+    "id": "musee-mohammed-vi-rabat",
+    "name_fr": "Musée Mohammed VI d'Art Moderne et Contemporain",
+    "name_en": "Mohammed VI Museum of Modern and Contemporary Art",
+    "city": "Rabat",
+    "category": "culture",
+    "description_fr": "Premier grand musée d'art moderne du Maroc, inauguré en 2014 face au quartier des Oudayas. Ses expositions temporaires font dialoguer artistes marocains et internationaux dans un bâtiment néoclassique entièrement rénové.",
+    "description_en": "Morocco's first major modern art museum, opened in 2014 opposite the Oudayas district. Its temporary exhibitions bring Moroccan and international artists into dialogue in a fully renovated neoclassical building.",
+    "hours_fr": "Mardi au dimanche, de 10h à 18h environ",
+    "hours_en": "Tuesday to Sunday, roughly 10am to 6pm",
+    "price_fr": "Payant (tarif modique)",
+    "price_en": "Paid (small fee)",
+    "price_level": 1,
+    "address_fr": "Avenue Mohammed V, Rabat",
+    "address_en": "Mohammed V Avenue, Rabat",
+    "rating": 4.6,
+    "reviews_count": 880,
+    "latitude": 34.0235,
+    "longitude": -6.8275,
+    "tags": [
+      "musée",
+      "art moderne",
+      "expositions",
+      "peinture",
+      "culture"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Rabat_Mohammed_VI_Museum.jpg/1280px-Rabat_Mohammed_VI_Museum.jpg",
+    "image_credit": "Boubloub · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "zoo-rabat",
+    "name_fr": "Jardin Zoologique de Rabat",
+    "name_en": "Rabat Zoo",
+    "city": "Rabat",
+    "category": "nature",
+    "description_fr": "Parc zoologique de 27 hectares au sud de Rabat, refondu en 2012 aux standards internationaux. Lions de l'Atlas, girafes et zones thématiques se parcourent en train panoramique, pour le bonheur des familles.",
+    "description_en": "A 27-hectare zoo south of Rabat, rebuilt in 2012 to international standards. Atlas lions, giraffes and themed areas are explored by panoramic train, to families' delight.",
+    "hours_fr": "Tous les jours, de 9h30 à 17h environ",
+    "hours_en": "Daily, roughly 9:30am to 5pm",
+    "price_fr": "Payant",
+    "price_en": "Paid",
+    "price_level": 1,
+    "address_fr": "Avenue Annasr, Rabat",
+    "address_en": "Annasr Avenue, Rabat",
+    "rating": 4.5,
+    "reviews_count": 1340,
+    "latitude": 34.0028,
+    "longitude": -6.8197,
+    "tags": [
+      "zoo",
+      "animaux",
+      "famille",
+      "nature",
+      "lions"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Lion_and_lioness_at_the_zoo_of_Rabat%2C_Morocco.jpg/1280px-Lion_and_lioness_at_the_zoo_of_Rabat%2C_Morocco.jpg",
+    "image_credit": "MarwanAndrew · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "plage-harhoura-rabat",
+    "name_fr": "Plage d'Harhoura",
+    "name_en": "Harhoura Beach",
+    "city": "Rabat",
+    "category": "plage",
+    "description_fr": "Plage de sable fin d'Harhoura, station balnéaire résidentielle à une quinzaine de kilomètres au sud de Rabat. Cafés en bord de mer, surf et promenades au crépuscule en font le rendez-vous estival des Rbatis.",
+    "description_en": "The fine-sand beach of Harhoura, a seaside residential resort about fifteen kilometres south of Rabat. Seaside cafés, surfing and dusk strolls make it Rabatis' summer meeting place.",
+    "hours_fr": "Accès libre toute la journée",
+    "hours_en": "Open access all day",
+    "price_fr": "Gratuit (accès libre)",
+    "price_en": "Free (open access)",
+    "price_level": 0,
+    "address_fr": "Harhoura, au sud de Rabat",
+    "address_en": "Harhoura, south of Rabat",
+    "rating": 4.4,
+    "reviews_count": 660,
+    "latitude": 33.955,
+    "longitude": -6.908,
+    "tags": [
+      "plage",
+      "surf",
+      "mer",
+      "cafés",
+      "détente"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Plage_de_guy_ville_Harhoura-Temara.jpg/1280px-Plage_de_guy_ville_Harhoura-Temara.jpg",
+    "image_credit": "Bertrand SOUBEYRAND · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "cathedrale-saint-pierre-rabat",
+    "name_fr": "Cathédrale Saint-Pierre",
+    "name_en": "St. Peter's Cathedral",
+    "city": "Rabat",
+    "category": "culture",
+    "description_fr": "Cathédrale catholique inaugurée en 1921, point focal du quartier administratif de Rabat. Sa façade blanche à deux clochers, ses mosaïques et ses vitraux racontent l'histoire de la capitale au temps du protectorat.",
+    "description_en": "A Catholic cathedral inaugurated in 1921, focal point of Rabat's administrative district. Its white twin-towered façade, mosaics and stained glass tell the capital's story under the Protectorate.",
+    "hours_fr": "Visites selon les offices et horaires affichés",
+    "hours_en": "Visits according to services and posted hours",
+    "price_fr": "Gratuit",
+    "price_en": "Free",
+    "price_level": 0,
+    "address_fr": "Avenue Mohammed V, Rabat",
+    "address_en": "Mohammed V Avenue, Rabat",
+    "rating": 4.4,
+    "reviews_count": 430,
+    "latitude": 34.0205,
+    "longitude": -6.8357,
+    "tags": [
+      "cathédrale",
+      "architecture",
+      "histoire",
+      "mosaïques"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Rabat_St._Peter%27s_Cathedral.jpg/1280px-Rabat_St._Peter%27s_Cathedral.jpg",
+    "image_credit": "Manfred Ewel · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "kasbah-agadir-oufella",
@@ -564,7 +1344,15 @@
     "reviews_count": 1470,
     "latitude": 30.4217,
     "longitude": -9.5849,
-    "tags": ["kasbah", "vue panoramique", "téléphérique", "histoire", "baie"]
+    "tags": [
+      "kasbah",
+      "vue panoramique",
+      "téléphérique",
+      "histoire",
+      "baie"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Kasbah_of_Agadir_Oufella_%28cropped%29.jpg/1280px-Kasbah_of_Agadir_Oufella_%28cropped%29.jpg",
+    "image_credit": "Mwintirew · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "plage-agadir",
@@ -585,7 +1373,15 @@
     "reviews_count": 3880,
     "latitude": 30.41,
     "longitude": -9.6,
-    "tags": ["plage", "surf", "mer", "soleil", "détente"]
+    "tags": [
+      "plage",
+      "surf",
+      "mer",
+      "soleil",
+      "détente"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Plage_d%27Agadir_-_from_Dunes_d%27Or_hotel_1.jpg/1280px-Plage_d%27Agadir_-_from_Dunes_d%27Or_hotel_1.jpg",
+    "image_credit": "Ideophagous · CC0 · Wikimedia Commons"
   },
   {
     "id": "souk-el-had-agadir",
@@ -606,7 +1402,16 @@
     "reviews_count": 2210,
     "latitude": 30.42,
     "longitude": -9.58,
-    "tags": ["souk", "marché", "artisanat", "épices", "huile d'argan", "shopping"]
+    "tags": [
+      "souk",
+      "marché",
+      "artisanat",
+      "épices",
+      "huile d'argan",
+      "shopping"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Maroko_%2825331494614%29.jpg/1280px-Maroko_%2825331494614%29.jpg",
+    "image_credit": "Krzysztof Belczyński · CC BY-SA 2.0 · Wikimedia Commons"
   },
   {
     "id": "vallee-des-oiseaux",
@@ -627,7 +1432,15 @@
     "reviews_count": 860,
     "latitude": 30.42,
     "longitude": -9.585,
-    "tags": ["parc", "animaux", "famille", "nature", "oiseaux"]
+    "tags": [
+      "parc",
+      "animaux",
+      "famille",
+      "nature",
+      "oiseaux"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Birds_park_in_agadir.jpg/1280px-Birds_park_in_agadir.jpg",
+    "image_credit": "Moroccan73 · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
     "id": "parc-souss-massa",
@@ -648,6 +1461,130 @@
     "reviews_count": 540,
     "latitude": 30.23,
     "longitude": -9.65,
-    "tags": ["nature", "safari", "ornithologie", "excursion", "aventure"]
+    "tags": [
+      "nature",
+      "safari",
+      "ornithologie",
+      "excursion",
+      "aventure"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Little_Egret_Souss-Massa_Park_Oct25_A7CR_08141.jpg/1280px-Little_Egret_Souss-Massa_Park_Oct25_A7CR_08141.jpg",
+    "image_credit": "Timothy A. Gonsalves · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "musee-amazigh-agadir",
+    "name_fr": "Musée Amazigh d'Agadir",
+    "name_en": "Amazigh Museum of Agadir",
+    "city": "Agadir",
+    "category": "culture",
+    "description_fr": "Musée consacré à la culture amazighe, installé dans une villa face à la mer. Bijoux en argent, tapis du Souss, costumes et objets du quotidien berbère y illustrent la richesse des traditions du sud du Maroc.",
+    "description_en": "A museum devoted to Amazigh culture, housed in a villa facing the sea. Silver jewellery, Souss carpets, costumes and Berber everyday objects illustrate the richness of southern Morocco's traditions.",
+    "hours_fr": "Tous les jours, de 10h à 19h environ",
+    "hours_en": "Daily, roughly 10am to 7pm",
+    "price_fr": "Payant (tarif modique)",
+    "price_en": "Paid (small fee)",
+    "price_level": 1,
+    "address_fr": "Boulevard du 20 Août, Agadir",
+    "address_en": "20 August Boulevard, Agadir",
+    "rating": 4.5,
+    "reviews_count": 410,
+    "latitude": 30.418,
+    "longitude": -9.588,
+    "tags": [
+      "musée",
+      "amazigh",
+      "berbère",
+      "bijoux",
+      "tapis"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Building_Amazigh_Culture_Museum_Agadir.jpg/1280px-Building_Amazigh_Culture_Museum_Agadir.jpg",
+    "image_credit": "Abdeaitali · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "jardin-olhao-agadir",
+    "name_fr": "Jardin d'Olhão",
+    "name_en": "Olhao Garden",
+    "city": "Agadir",
+    "category": "nature",
+    "description_fr": "Jardin méditerranéen du centre d'Agadir, nommé d'après la ville portugaise jumelée. Fontaines, pergolas fleuries et pelouses ombragées forment une parenthèse calme entre l'avenue Hassan II et la corniche.",
+    "description_en": "A Mediterranean garden in central Agadir, named after its Portuguese twin town. Fountains, flowered pergolas and shaded lawns form a calm interlude between Hassan II Avenue and the corniche.",
+    "hours_fr": "Tous les jours, de 8h à 19h environ",
+    "hours_en": "Daily, roughly 8am to 7pm",
+    "price_fr": "Gratuit",
+    "price_en": "Free",
+    "price_level": 0,
+    "address_fr": "Avenue Hassan II, Agadir",
+    "address_en": "Hassan II Avenue, Agadir",
+    "rating": 4.3,
+    "reviews_count": 480,
+    "latitude": 30.4235,
+    "longitude": -9.5995,
+    "tags": [
+      "jardin",
+      "fontaines",
+      "promenade",
+      "détente",
+      "fleurs"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Agadir_28.01.2011_15-29-21.JPG/1280px-Agadir_28.01.2011_15-29-21.JPG",
+    "image_credit": "Rudko · CC BY-SA 4.0 · Wikimedia Commons"
+  },
+  {
+    "id": "plage-taghazout",
+    "name_fr": "Plage de Taghazout",
+    "name_en": "Taghazout Beach",
+    "city": "Agadir",
+    "category": "plage",
+    "description_fr": "Village de pêcheurs devenu capitale du surf au nord d'Agadir : ses plages de sable doré, entre rochers et collines d'arganier, attirent les surfeurs du monde entier. Les excursions en bateau complètent la journée.",
+    "description_en": "A fishing village turned surf capital north of Agadir: its golden-sand beaches, between rocks and argan-tree hills, attract surfers from around the world. Boat trips round off the day.",
+    "hours_fr": "Accès libre toute la journée (surf selon les zones)",
+    "hours_en": "Open access all day (surfing depending on areas)",
+    "price_fr": "Gratuit (accès) ; location de matériel payante",
+    "price_en": "Free (access); paid equipment hire",
+    "price_level": 1,
+    "address_fr": "Taghazout, à 20 km au nord d'Agadir",
+    "address_en": "Taghazout, 20 km north of Agadir",
+    "rating": 4.7,
+    "reviews_count": 1520,
+    "latitude": 30.5447,
+    "longitude": -9.7178,
+    "tags": [
+      "surf",
+      "plage",
+      "village de pêcheurs",
+      "océan",
+      "excursion"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Blue_fishing_boats_in_Taghazout%2C_Morocco_%288628196631%29.jpg/1280px-Blue_fishing_boats_in_Taghazout%2C_Morocco_%288628196631%29.jpg",
+    "image_credit": "Heather Cowper from Bristol, UK · CC BY 2.0 · Wikimedia Commons"
+  },
+  {
+    "id": "marina-agadir",
+    "name_fr": "Marina d'Agadir",
+    "name_en": "Agadir Marina",
+    "city": "Agadir",
+    "category": "aventure",
+    "description_fr": "Port de plaisance au pied de la kasbah, point de départ des croisières et des sorties pêche au large d'Agadir. Cafés et boutiques bordent les pontons face aux yachts et aux bateaux de pêche traditionnels.",
+    "description_en": "A marina at the foot of the kasbah, departure point for cruises and fishing trips off Agadir. Cafés and shops line the pontoons facing yachts and traditional fishing boats.",
+    "hours_fr": "Accès libre ; croisières selon horaires affichés",
+    "hours_en": "Open access; cruises at posted times",
+    "price_fr": "Gratuit (accès) ; croisières payantes",
+    "price_en": "Free (access); paid cruises",
+    "price_level": 1,
+    "address_fr": "Port de plaisance, Agadir",
+    "address_en": "Marina, Agadir",
+    "rating": 4.4,
+    "reviews_count": 870,
+    "latitude": 30.4205,
+    "longitude": -9.618,
+    "tags": [
+      "marina",
+      "croisière",
+      "port",
+      "promenade",
+      "pêche"
+    ],
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Port_agadir.jpg/1280px-Port_agadir.jpg",
+    "image_credit": "Abdelhak Lakouis · CC BY-SA 4.0 · Wikimedia Commons"
   }
 ]

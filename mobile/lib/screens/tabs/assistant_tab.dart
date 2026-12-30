@@ -4,13 +4,15 @@ import 'package:provider/provider.dart';
 import '../../core/app_constants.dart';
 import '../../core/app_localizations.dart';
 import '../../core/app_theme.dart';
+import '../../models/chat_message.dart';
 import '../../state/app_state.dart';
+import '../../widgets/filter_chips.dart';
+import '../../widgets/layout.dart';
 import '../place_detail_screen.dart';
 
-/// Assistant de la maquette (F04, chatbot RAG) : historique de la
-/// conversation, lieux cités cliquables, champ de saisie et envoi.
-/// Les réponses proviennent du backend FastAPI (sources citées) ou,
-/// à défaut, du moteur local ancré sur les mêmes lieux.
+/// Assistant conversationnel (F04, chatbot RAG) : historique, lieux cités
+/// cliquables, questions de départ et saisie. Les réponses proviennent du
+/// backend FastAPI (sources citées) ou du moteur local ancré sur les lieux.
 class AssistantTab extends StatefulWidget {
   const AssistantTab({super.key});
 
@@ -43,17 +45,19 @@ class _AssistantTabState extends State<AssistantTab> {
   }
 
   Future<void> _send([String? preset]) async {
+    final state = context.read<AppState>();
+    if (state.chatLoading) return;
     final text = (preset ?? _controller.text).trim();
     if (text.isEmpty) return;
-    _controller.clear();
-    await context
-        .read<AppState>()
-        .sendChat(text, city: _contextCity);
+    if (preset == null) _controller.clear();
+    final pending = state.sendChat(text, city: _contextCity);
+    _scrollToBottom();
+    await pending;
+    if (!mounted) return;
     _scrollToBottom();
   }
 
-  String _cleanMarkdown(String text) =>
-      text.replaceAll('**', '').trim();
+  String _cleanMarkdown(String text) => text.replaceAll('**', '').trim();
 
   @override
   Widget build(BuildContext context) {
@@ -68,207 +72,159 @@ class _AssistantTabState extends State<AssistantTab> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.tr('assistant_title')),
+        title: FrameAppBarTitle(
+          context.tr('assistant_title'),
+          maxWidth: AppTheme.readingMaxWidth,
+        ),
         actions: [
           if (history.isNotEmpty)
             IconButton(
               tooltip: context.tr('assistant_clear_history'),
-              onPressed: state.clearChatHistory,
+              onPressed: state.chatLoading ? null : state.clearChatHistory,
               icon: const Icon(Icons.delete_outline),
             ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.smart_toy_outlined,
-                    color: AppTheme.accent, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    context.tr('assistant_subtitle'),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textSecondary,
-                      height: 1.35,
+      body: SafeArea(
+        top: false,
+        child: ContentFrame(
+          maxWidth: AppTheme.readingMaxWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: AdaptiveChipBar(
+                  wrapBreakpoint: 620,
+                  children: [
+                    ChoiceChip(
+                      label: Text(context.tr('assistant_all_cities')),
+                      selected: _contextCity == null,
+                      onSelected: (_) => setState(() => _contextCity = null),
                     ),
-                  ),
+                    ...AppConstants.cities.map(
+                      (city) => ChoiceChip(
+                        label: Text(city),
+                        selected: _contextCity == city,
+                        onSelected: (_) =>
+                            setState(() => _contextCity = city),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          // Contexte ville (filtrage RAG côté backend)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: history.isEmpty
+                    ? _EmptyConversation(
+                        title: context.tr('assistant_welcome_title'),
+                        subtitle: context.tr('assistant_subtitle'),
+                        hint: context.tr('assistant_empty_history'),
+                        suggestions: suggestions,
+                        onSuggestion: (q) => _send(q),
+                      )
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final bubbleMaxWidth = (constraints.maxWidth * 0.86)
+                              .clamp(0.0, 620.0);
+                          return ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                            itemCount:
+                                history.length + (state.chatLoading ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index >= history.length) {
+                                return _ThinkingBubble(
+                                  label: context.tr('assistant_thinking'),
+                                );
+                              }
+                              return _messageBubble(
+                                context,
+                                history[index],
+                                en,
+                                bubbleMaxWidth,
+                              );
+                            },
+                          );
+                        },
+                      ),
+              ),
+              if (state.apiOnline == false && history.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8, top: 8),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                   child: Text(
-                    context.tr('assistant_context_city'),
+                    context.tr('assistant_local_fallback_note'),
                     style: const TextStyle(
-                      fontSize: 12.5,
+                      fontFamily: AppTheme.bodyFont,
+                      fontSize: 12,
                       color: AppTheme.textSecondary,
                     ),
                   ),
                 ),
-                ChoiceChip(
-                  label: Text(context.tr('assistant_all_cities')),
-                  selected: _contextCity == null,
-                  onSelected: (_) => setState(() => _contextCity = null),
-                ),
-                const SizedBox(width: 8),
-                ...AppConstants.cities.map(
-                  (city) => Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(city),
-                      selected: _contextCity == city,
-                      onSelected: (_) => setState(() => _contextCity = city),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: history.isEmpty
-                ? ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                    children: [
-                      Text(
-                        context.tr('assistant_empty_history'),
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        minLines: 1,
+                        maxLines: 4,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        decoration: InputDecoration(
+                          hintText: context.tr('assistant_input_hint'),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: suggestions
-                            .map(
-                              (q) => ActionChip(
-                                avatar: const Icon(Icons.auto_awesome,
-                                    size: 16, color: AppTheme.accent),
-                                label: Text(q),
-                                onPressed: () => _send(q),
-                              ),
-                            )
-                            .toList(),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton.filled(
+                      tooltip: context.tr('send_message'),
+                      onPressed: state.chatLoading ? null : () => _send(),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppTheme.accentDark,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: AppTheme.surfaceVariant,
+                        disabledForegroundColor: AppTheme.textSecondary,
+                        minimumSize: const Size(52, 52),
+                        maximumSize: const Size(52, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
-                    ],
-                  )
-                : ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                    itemCount: history.length + (state.chatLoading ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= history.length) {
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(
-                                  height: 16,
-                                  width: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppTheme.accent,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  context.tr('assistant_thinking'),
-                                  style: const TextStyle(
-                                    color: AppTheme.textSecondary,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-                      final message = history[index];
-                      return _messageBubble(context, message, en);
-                    },
-                  ),
-          ),
-          if (state.apiOnline == false && history.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              child: Text(
-                context.tr('assistant_local_fallback_note'),
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppTheme.textSecondary,
+                      icon: const Icon(Icons.arrow_upward),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          // Champ de saisie et envoi (maquette)
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      minLines: 1,
-                      maxLines: 4,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(
-                        hintText: context.tr('assistant_input_hint'),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  IconButton.filled(
-                    onPressed: state.chatLoading ? null : () => _send(),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppTheme.accent,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(52, 52),
-                    ),
-                    icon: const Icon(Icons.send),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _messageBubble(BuildContext context, message, bool en) {
+  Widget _messageBubble(
+    BuildContext context,
+    ChatMessage message,
+    bool en,
+    double maxWidth,
+  ) {
     final isUser = message.isUser;
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.85,
-        ),
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          color: isUser ? AppTheme.accent : AppTheme.surfaceVariant,
-          borderRadius: BorderRadius.circular(16).copyWith(
-            bottomLeft: isUser ? const Radius.circular(16) : Radius.zero,
-            bottomRight: isUser ? Radius.zero : const Radius.circular(16),
+          color: isUser ? AppTheme.ink : AppTheme.surface,
+          borderRadius: BorderRadius.circular(22).copyWith(
+            bottomLeft:
+                isUser ? const Radius.circular(22) : const Radius.circular(6),
+            bottomRight:
+                isUser ? const Radius.circular(6) : const Radius.circular(22),
           ),
           border: isUser ? null : Border.all(color: AppTheme.border),
         ),
@@ -278,25 +234,34 @@ class _AssistantTabState extends State<AssistantTab> {
             Text(
               _cleanMarkdown(message.text),
               style: TextStyle(
-                color: isUser ? Colors.white : AppTheme.textPrimary,
+                fontFamily: AppTheme.bodyFont,
+                color: isUser ? AppTheme.onDark : AppTheme.textPrimary,
                 fontSize: 14.5,
-                height: 1.4,
+                height: 1.6,
               ),
             ),
             if (!isUser && message.sources.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              const Divider(height: 1),
               const SizedBox(height: 10),
+              Text(
+                en ? 'Sources' : 'Sources',
+                style: const TextStyle(
+                  fontFamily: AppTheme.bodyFont,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textSecondary,
+                  letterSpacing: 0.2,
+                ),
+              ),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: message.sources.map<Widget>((source) {
-                  return ActionChip(
-                    avatar: const Icon(
-                      Icons.place_outlined,
-                      size: 16,
-                      color: AppTheme.accent,
-                    ),
-                    label: Text('${source.name(en)} · ${source.city}'),
-                    onPressed: () {
+                  return _SourceChip(
+                    label: '${source.name(en)} · ${source.city}',
+                    onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) =>
@@ -308,6 +273,190 @@ class _AssistantTabState extends State<AssistantTab> {
                 }).toList(),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lien vers un lieu cité comme source.
+class _SourceChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _SourceChip({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38, maxWidth: 300),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.place_outlined,
+                  size: 16,
+                  color: AppTheme.accentDark,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.bodyFont,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ouverture de l'assistant : une question claire et des points de départ.
+class _EmptyConversation extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String hint;
+  final List<String> suggestions;
+  final ValueChanged<String> onSuggestion;
+
+  const _EmptyConversation({
+    required this.title,
+    required this.subtitle,
+    required this.hint,
+    required this.suggestions,
+    required this.onSuggestion,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.displaySmall),
+          const SizedBox(height: 10),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              fontFamily: AppTheme.bodyFont,
+              fontSize: 14.5,
+              color: AppTheme.textSecondary,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 28),
+          GroupLabel(hint),
+          const SizedBox(height: 8),
+          for (final question in suggestions) ...[
+            Material(
+              color: AppTheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onSuggestion(question),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: AppTheme.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          question,
+                          style: const TextStyle(
+                            fontFamily: AppTheme.bodyFont,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textPrimary,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Bulle d'attente pendant la génération de la réponse.
+class _ThinkingBubble extends StatelessWidget {
+  final String label;
+
+  const _ThinkingBubble({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(20)
+              .copyWith(bottomLeft: const Radius.circular(4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              height: 16,
+              width: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
           ],
         ),
       ),

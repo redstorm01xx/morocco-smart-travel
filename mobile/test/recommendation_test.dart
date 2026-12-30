@@ -40,16 +40,18 @@ void main() {
     _place(id: 'd', city: 'Agadir', category: 'nature', tags: ['parc']),
   ];
 
-  test('Démarrage à froid : la plage passe première à Agadir pour un profil plage',
-      () {
-    final result = RecommendationService.coldStart(
-      catalog,
-      const UserPreferences(interests: ['plage'], budget: 'economique'),
-      city: 'Agadir',
-    );
-    expect(result.first.id, 'a');
-    expect(result.every((p) => p.city == 'Agadir'), isTrue);
-  });
+  test(
+    'Démarrage à froid : la plage passe première à Agadir pour un profil plage',
+    () {
+      final result = RecommendationService.coldStart(
+        catalog,
+        const UserPreferences(interests: ['plage'], budget: 'economique'),
+        city: 'Agadir',
+      );
+      expect(result.first.id, 'a');
+      expect(result.every((p) => p.city == 'Agadir'), isTrue);
+    },
+  );
 
   test('Item-based local : jamais le lieu source, similaires d\'abord', () {
     final similar = RecommendationService.similar(catalog[0], catalog);
@@ -99,10 +101,16 @@ void main() {
       'rating': 4.8,
       'reviews_count': 5210,
       'tags': ['médina'],
+      'image_url': 'https://upload.wikimedia.org/jemaa.jpg',
+      'image_credit': 'Auteur · CC-BY · Wikimedia Commons',
     });
     expect(place.nameFr, 'Place Jemaa El-Fna');
     expect(place.name(false), 'Place Jemaa El-Fna');
     expect(place.name(true), 'Jemaa el-Fna Square');
     expect(place.tags, ['médina']);
+    expect(place.imageUrl, 'https://upload.wikimedia.org/jemaa.jpg');
+    expect(place.imageCredit, contains('Wikimedia Commons'));
+    expect(place.hasPhoto, isTrue);
+    expect(place.imageAsset, 'assets/images/places/jemaa-el-fna.jpg');
   });
 }

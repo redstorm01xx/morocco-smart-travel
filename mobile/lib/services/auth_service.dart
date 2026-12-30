@@ -43,6 +43,18 @@ abstract class AuthService {
   Future<void> signOut();
   String? get currentEmail;
   bool get isDemo;
+
+  /// Jeton d'accès de la session Supabase (null hors session / mode démo).
+  String? get accessToken;
+
+  /// Rôle administrateur lu dans `app_metadata` (contexte de confiance
+  /// serveur). `user_metadata`, modifiable par le client, n'est jamais lu.
+  /// Le backend revérifie systématiquement ce rôle avant toute action admin.
+  bool get isAdmin;
+
+  /// Tente de renouveler la session (jeton expiré). Vrai si un nouveau jeton
+  /// est disponible.
+  Future<bool> refreshSession();
 }
 
 /// Authentification Supabase Auth (F01) — utilisée dès que
@@ -57,7 +69,35 @@ class SupabaseAuthService implements AuthService {
   String? get currentEmail => _auth.currentUser?.email;
 
   @override
-  Future<AuthResult> signIn({required String email, required String password}) async {
+  String? get accessToken {
+    try {
+      return _auth.currentSession?.accessToken;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  bool get isAdmin {
+    final metadata = _auth.currentUser?.appMetadata;
+    return metadata != null && metadata['role'] == 'admin';
+  }
+
+  @override
+  Future<bool> refreshSession() async {
+    try {
+      final res = await _auth.refreshSession();
+      return res.session?.accessToken != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+  }) async {
     try {
       final res = await _auth.signInWithPassword(
         email: email.trim(),
@@ -81,10 +121,7 @@ class SupabaseAuthService implements AuthService {
   }) async {
     if (!consent) throw const AuthException('consent_required');
     try {
-      final res = await _auth.signUp(
-        email: email.trim(),
-        password: password,
-      );
+      final res = await _auth.signUp(email: email.trim(), password: password);
       final user = res.user;
       if (user == null) throw const AuthException('generic');
       return AuthResult(
@@ -123,13 +160,27 @@ class LocalAuthService implements AuthService {
   @override
   String? get currentEmail => _currentEmail ?? _storage.sessionEmail;
 
+  /// Le mode démo local ne dispose d'aucun jeton ni rôle serveur : l'espace
+  /// d'administration y est toujours refusé.
+  @override
+  String? get accessToken => null;
+
+  @override
+  bool get isAdmin => false;
+
+  @override
+  Future<bool> refreshSession() async => false;
+
   LocalAuthService withRestoredSession(String? email) {
     _currentEmail = email;
     return this;
   }
 
   @override
-  Future<AuthResult> signIn({required String email, required String password}) async {
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+  }) async {
     final normalized = email.trim().toLowerCase();
     final storedEmail = _storage.demoEmail;
     if (storedEmail == null) throw const AuthException('no_account');

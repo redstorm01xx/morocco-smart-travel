@@ -16,8 +16,11 @@ class ApiClient {
   final http.Client _client;
 
   ApiClient({String? baseUrl, http.Client? client})
-      : baseUrl = (baseUrl ?? AppConfig.apiBaseUrl).replaceAll(RegExp(r'/+$'), ''),
-        _client = client ?? http.Client();
+    : baseUrl = (baseUrl ?? AppConfig.apiBaseUrl).replaceAll(
+        RegExp(r'/+$'),
+        '',
+      ),
+      _client = client ?? http.Client();
 
   Future<bool> health({Duration timeout = const Duration(seconds: 2)}) async {
     try {
@@ -35,6 +38,7 @@ class ApiClient {
     String? city,
     required String language,
     required UserPreferences profile,
+    List<Map<String, String>> history = const [],
   }) async {
     try {
       final res = await _client
@@ -46,6 +50,7 @@ class ApiClient {
               'city': city,
               'language': language,
               'profile': profile.toApiJson(),
+              'history': history,
             }),
           )
           .timeout(const Duration(seconds: 9)); // exigence < 10 s
@@ -55,10 +60,7 @@ class ApiClient {
       final sources = ((decoded['sources'] as List?) ?? const [])
           .map((e) => ChatSource.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList();
-      return (
-        answer: decoded['answer'] as String? ?? '',
-        sources: sources,
-      );
+      return (answer: decoded['answer'] as String? ?? '', sources: sources);
     } catch (_) {
       return null;
     }

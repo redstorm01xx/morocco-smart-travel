@@ -1,11 +1,14 @@
 """API FastAPI du guide touristique intelligent du Maroc.
 
-Endpoints :
+Endpoints publics :
 - GET  /health                    état du service et du mode RAG
 - GET  /places                    lieux (filtres ville / catégorie / recherche)
 - GET  /places/{id}/similar       recommandation item-based (F05)
-- POST /chat                      chatbot RAG personnalisé, sources citées (F04)
+- POST /chat                      assistant conversationnel RAG personnalisé (F04)
 - POST /cold-start                suggestions de démarrage à froid (F06)
+
+Endpoints d'administration (F09, JWT Supabase + rôle `app_metadata.role=admin`) :
+- /admin/...                      lieux, passages RAG, modération des avis
 """
 
 import json
@@ -15,7 +18,9 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import providers
+from . import providers, supabase_admin
+from .admin import router as admin_router
+from .conversation import analyse_turn, trim_history
 from .rag import RagEngine, normalize
 from .schemas import (
     ChatRequest,
@@ -39,9 +44,10 @@ ENGINE = RagEngine(PLACES, embedder=providers.get_embedder())
 
 app = FastAPI(
     title="Morocco Smart Travel — Backend RAG",
-    description="Chatbot RAG, recommandation item-based et démarrage à froid "
-                "pour le guide touristique intelligent du Maroc.",
-    version="0.1.0",
+    description="Chatbot RAG conversationnel, recommandation item-based, "
+                "démarrage à froid et administration pour le guide "
+                "touristique intelligent du Maroc.",
+    version="0.2.0",
 )
 
 # Flutter Web runs on a different local origin/port than the API. Allow its
@@ -53,25 +59,65 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(admin_router)
+
 
 # --------------------------------------------------------------------- utils
+def _chunk_place(chunk) -> dict:
+    """Lieu complet d'un passage : catalogue local + instantané des métadonnées.
+
+    Les passages venant de Supabase peuvent concerner un lieu créé ou modifié
+    via l'administration (absent du fichier local chargé au démarrage) : la
+    réponse extractive et les sources s'appuient alors sur `chunk.metadata`.
+    """
+    base = dict(ENGINE.places.get(chunk.place_id) or {})
+    meta = {k: v for k, v in (chunk.metadata or {}).items() if v is not None}
+    base.update(meta)
+    base.setdefault("id", chunk.place_id)
+    if not base.get("name_fr"):
+        base["name_fr"] = base.get("name_en") or chunk.place_id
+    if not base.get("name_en"):
+        base["name_en"] = base["name_fr"]
+    base.setdefault("city", chunk.city)
+    base.setdefault("category", chunk.category)
+    for key in (
+        "description_fr", "description_en", "hours_fr", "hours_en",
+        "price_fr", "price_en", "address_fr", "address_en",
+        "image_url", "image_credit",
+    ):
+        if base.get(key) is None:
+            base[key] = ""
+    if base.get("price_level") is None:
+        base["price_level"] = 1
+    if not base.get("tags"):
+        base["tags"] = []
+    return base
+
+
+def _localized(place: dict, sfx: str, fallback_sfx: str = "fr") -> str:
+    value = place.get(f"{sfx}") or place.get(f"{fallback_sfx}") or ""
+    return str(value)
+
+
 def _place_out(place: dict, lang: str) -> dict:
     sfx = "fr" if lang != "en" else "en"
     return {
         "id": place["id"],
-        "name": place.get(f"name_{sfx}", place["name_fr"]),
+        "name": place.get(f"name_{sfx}") or place["name_fr"],
         "city": place["city"],
         "category": place["category"],
-        "description": place.get(f"description_{sfx}", ""),
-        "hours": place.get(f"hours_{sfx}", ""),
-        "price": place.get(f"price_{sfx}", ""),
+        "description": place.get(f"description_{sfx}") or "",
+        "hours": place.get(f"hours_{sfx}") or "",
+        "price": place.get(f"price_{sfx}") or "",
         "price_level": place.get("price_level", 1),
-        "address": place.get(f"address_{sfx}", ""),
-        "rating": place.get("rating", 0),
-        "reviews_count": place.get("reviews_count", 0),
-        "tags": place.get("tags", []),
+        "address": place.get(f"address_{sfx}") or "",
+        "rating": place.get("rating") or 0,
+        "reviews_count": place.get("reviews_count") or 0,
+        "tags": place.get("tags") or [],
         "latitude": place.get("latitude"),
         "longitude": place.get("longitude"),
+        "image_url": place.get("image_url") or "",
+        "image_credit": place.get("image_credit") or "",
     }
 
 
@@ -93,30 +139,37 @@ def _extractive_answer(question: str, found, profile, lang: str) -> str:
         lines.append("D'après la base documentaire, voici ce qui correspond le mieux à votre question :")
 
     for rank, (chunk, _score) in enumerate(found, start=1):
-        place = ENGINE.places[chunk.place_id]
+        place = _chunk_place(chunk)
         lines.append("")
-        name = place.get("name_en" if lang == "en" else "name_fr", place["name_fr"])
-        desc = place.get("description_en" if lang == "en" else "description_fr", "")
-        hours = place.get("hours_en" if lang == "en" else "hours_fr", "")
-        price = place.get("price_en" if lang == "en" else "price_fr", "")
         if lang == "en":
+            name = place.get("name_en") or place["name_fr"]
+            desc = _localized(place, "description_en")
+            hours = _localized(place, "hours_en")
+            price = _localized(place, "price_en", "price_fr")
             lines.append(f"[{rank}] **{name}** ({place['city']}) — {desc}")
             lines.append(f"    Practical info: {hours}; {price}.")
         else:
+            name = place["name_fr"]
+            desc = _localized(place, "description_fr")
+            hours = _localized(place, "hours_fr")
+            price = _localized(place, "price_fr")
             lines.append(f"[{rank}] **{name}** ({place['city']}) — {desc}")
             lines.append(f"    Infos pratiques : {hours} ; {price}.")
 
     # Personnalisation douce à partir du profil (F04) : uniquement sur les
     # lieux déjà retrouvés, aucune information nouvelle inventée.
     if profile is not None:
-        top_place = ENGINE.places[found[0][0].place_id]
+        top_place = _chunk_place(found[0][0])
         notes: list[str] = []
-        if profile.interests and top_place["category"] in profile.interests:
+        interests = list(getattr(profile, "interests", []) or [])
+        if interests and top_place.get("category") in interests:
             if lang == "en":
-                notes.append(f"\"{top_place.get('name_en', top_place['name_fr'])}\" matches your interest in {top_place['category']}.")
+                name = top_place.get("name_en") or top_place["name_fr"]
+                notes.append(f"\"{name}\" matches your interest in {top_place['category']}.")
             else:
                 notes.append(f"« {top_place['name_fr']} » correspond à votre centre d'intérêt « {top_place['category']} ».")
-        if profile.budget == "economique" and top_place.get("price_level", 1) == 0:
+        budget = getattr(profile, "budget", None)
+        if budget == "economique" and top_place.get("price_level", 1) == 0:
             notes.append("Entrée gratuite : adapté à un budget économique."
                          if lang != "en" else "Free entry: suitable for a tight budget.")
         if notes:
@@ -125,15 +178,38 @@ def _extractive_answer(question: str, found, profile, lang: str) -> str:
     return "\n".join(lines)
 
 
+def _sources_for(found) -> list[Source]:
+    sources: list[Source] = []
+    for rank, (chunk, score) in enumerate(found, start=1):
+        place = _chunk_place(chunk)
+        sources.append(Source(
+            rank=rank,
+            place_id=place["id"],
+            name_fr=place["name_fr"],
+            name_en=place.get("name_en") or place["name_fr"],
+            city=place.get("city") or chunk.city,
+            category=place.get("category") or chunk.category,
+            score=round(float(score), 4),
+            image_url=place.get("image_url") or "",
+        ))
+    return sources
+
+
 # ------------------------------------------------------------------- routes
 @app.get("/health")
 def health():
     return {
         "status": "ok",
-        "places": len(PLACES),
+        "places": len(ENGINE.places),
         "chunks": len(ENGINE.chunks),
         "llm": "configured" if providers.llm_configured() else "extractive-fallback",
         "embeddings": "api" if providers.embedding_configured() else "local-hash-384",
+        "vector_store": (
+            "supabase"
+            if supabase_admin.is_configured()
+            else "local-fallback"
+        ),
+        "admin": "configured" if supabase_admin.is_configured() else "not-configured",
         "places_path": str(PLACES_PATH),
     }
 
@@ -142,13 +218,13 @@ def health():
 def list_places(city: str | None = None, category: str | None = None,
                 q: str | None = None, lang: str = "fr"):
     out = []
-    for place in PLACES:
+    for place in ENGINE.places.values():
         if city and normalize(place["city"]) != normalize(city):
             continue
         if category and place["category"] != category:
             continue
         if q and normalize(q) not in normalize(
-            f"{place['name_fr']} {place.get('name_en', '')} {' '.join(place.get('tags', []))}"
+            f"{place['name_fr']} {place.get('name_en') or ''} {' '.join(place.get('tags') or [])}"
         ):
             continue
         out.append(_place_out(place, lang))
@@ -171,26 +247,59 @@ def similar(place_id: str, top_k: int = Query(default=5, ge=1, le=20), lang: str
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
+    """Assistant conversationnel : intentions d'abord, RAG seulement si utile.
+
+    - salutations, présentations, remerciements, rappel du prénom, questions
+      sur l'assistant ou hors périmètre : réponse directe, sans RAG ni sources ;
+    - question touristique (ou suivi court d'une question touristique) :
+      recherche des passages, réponse LLM ancrée si configurée, sinon réponse
+      extractive sourcée ; absence de source = réponse honnête sans lieu.
+    """
     lang = "en" if request.language == "en" else "fr"
-    found = ENGINE.search(request.question, city=request.city, lang=lang, top_k=4)
+    history = trim_history([turn.model_dump() for turn in request.history])
+    analysis = analyse_turn(request.question, history, lang)
+
+    if analysis.intent != "tourism":
+        return ChatResponse(
+            answer=analysis.reply or "",
+            sources=[],
+            language=lang,
+            intent=analysis.intent,
+        )
+
+    query = analysis.retrieval_query or request.question.strip()
+    city = request.city or analysis.fallback_city
+
+    found = providers.supabase_vector_search(
+        query,
+        ENGINE.embedder,
+        city=city,
+        lang=lang,
+        top_k=4,
+    )
+    if found is None:
+        found = ENGINE.search(query, city=city, lang=lang, top_k=4)
+
     generated = None
     if found:
         passages = [chunk.content for chunk, _ in found]
-        generated = providers.llm_answer(request.question, passages, request.profile, lang)
+        generated = providers.llm_answer(
+            query,
+            passages,
+            request.profile,
+            lang,
+            history=history,
+            known_name=analysis.known_name,
+            city=city,
+        )
+
     answer = generated or _extractive_answer(request.question, found, request.profile, lang)
-    sources = []
-    for rank, (chunk, score) in enumerate(found, start=1):
-        place = ENGINE.places[chunk.place_id]
-        sources.append(Source(
-            rank=rank,
-            place_id=place["id"],
-            name_fr=place["name_fr"],
-            name_en=place.get("name_en", place["name_fr"]),
-            city=place["city"],
-            category=place["category"],
-            score=round(score, 4),
-        ))
-    return ChatResponse(answer=answer, sources=sources, language=lang)
+    return ChatResponse(
+        answer=answer,
+        sources=_sources_for(found),
+        language=lang,
+        intent="tourism",
+    )
 
 
 @app.post("/cold-start")

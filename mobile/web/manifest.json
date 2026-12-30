@@ -1,12 +1,12 @@
 {
-    "name": "morocco_smart_travel",
-    "short_name": "morocco_smart_travel",
+    "name": "Morocco Smart Travel",
+    "short_name": "Morocco Smart Travel",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F6F1E8",
+    "theme_color": "#F6F1E8",
+    "description": "Guide touristique bilingue FR/EN des villes du Maroc : Casablanca, Marrakech, Tanger, Fès, Rabat et Agadir.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

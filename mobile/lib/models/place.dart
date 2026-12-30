@@ -21,6 +21,11 @@ class Place {
   final double? longitude;
   final List<String> tags;
 
+  /// Photo réelle propre au lieu : URL distante (Wikimedia Commons,
+  /// stockable dans Supabase) et crédit auteur/licence associé.
+  final String imageUrl;
+  final String imageCredit;
+
   const Place({
     required this.id,
     required this.nameFr,
@@ -41,7 +46,16 @@ class Place {
     this.latitude,
     this.longitude,
     required this.tags,
+    this.imageUrl = '',
+    this.imageCredit = '',
   });
+
+  bool get hasPhoto => imageUrl.isNotEmpty;
+
+  /// Copie locale embarquée de la photo (dossier `images/places`, nommé par id,
+  /// générée par backend/scripts/fetch_place_photos.py), affichée en
+  /// priorité pour fonctionner hors-ligne.
+  String get imageAsset => 'assets/images/places/$id.jpg';
 
   String name(bool en) => en ? (nameEn.isEmpty ? nameFr : nameEn) : nameFr;
 
@@ -93,6 +107,8 @@ class Place {
       tags: ((json['tags'] as List?) ?? const [])
           .map((e) => e.toString())
           .toList(),
+      imageUrl: json['image_url'] as String? ?? '',
+      imageCredit: json['image_credit'] as String? ?? '',
     );
   }
 

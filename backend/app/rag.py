@@ -116,19 +116,41 @@ class Chunk:
     content: str
     embedding: list[float] = field(default_factory=list)
     tokens: set = field(default_factory=set)
+    # Instantané du lieu au moment de l'indexation : permet de construire une
+    # réponse extractive et des sources cohérentes même quand le lieu vient de
+    # Supabase (créé/modifié via l'administration) et n'est pas dans le
+    # catalogue local chargé au démarrage.
+    metadata: dict = field(default_factory=dict)
+
+
+PLACE_SNAPSHOT_FIELDS = (
+    "name_fr", "name_en", "city", "category",
+    "description_fr", "description_en", "hours_fr", "hours_en",
+    "price_fr", "price_en", "price_level", "address_fr", "address_en",
+    "latitude", "longitude", "tags", "image_url", "image_credit",
+)
+
+
+def place_metadata(place: dict) -> dict:
+    """Champs du lieu utiles aux sources et réponses extractives."""
+    return {key: place.get(key) for key in PLACE_SNAPSHOT_FIELDS if key in place}
 
 
 def place_text(place: dict, lang: str) -> str:
     sfx = "fr" if lang == "fr" else "en"
+    def _value(key: str) -> str:
+        value = place.get(key)
+        return "" if value is None else str(value)
+
     return (
-        f"{place.get(f'name_{sfx}', place['name_fr'])}. "
-        f"{place['city']}. "
-        f"{place['category']}. "
-        f"{place.get(f'description_{sfx}', '')} "
-        f"{place.get(f'hours_{sfx}', '')}. "
-        f"{place.get(f'price_{sfx}', '')}. "
-        f"{place.get(f'address_{sfx}', '')}. "
-        f"{' '.join(place.get('tags', []))}"
+        f"{_value(f'name_{sfx}') or _value('name_fr')}. "
+        f"{_value('city')}. "
+        f"{_value('category')}. "
+        f"{_value(f'description_{sfx}')} "
+        f"{_value(f'hours_{sfx}')}. "
+        f"{_value(f'price_{sfx}')}. "
+        f"{_value(f'address_{sfx}')}. "
+        f"{' '.join(place.get('tags') or [])}"
     )
 
 
@@ -146,15 +168,65 @@ class RagEngine:
         for place in places:
             for lang, text in (("fr", place_text(place, "fr")),
                                ("en", place_text(place, "en"))):
-                self.chunks.append(Chunk(
-                    place_id=place["id"],
-                    city=place["city"],
-                    category=place["category"],
-                    lang=lang,
-                    content=text,
-                    embedding=self.embedder.embed(text),
-                    tokens=set(tokenize(text)),
-                ))
+                self.chunks.append(self._build_chunk(place, lang, text))
+
+    def _build_chunk(self, place: dict, lang: str, content: str,
+                     embedding: list[float] | None = None) -> Chunk:
+        return Chunk(
+            place_id=place["id"],
+            city=str(place.get("city") or ""),
+            category=str(place.get("category") or ""),
+            lang=lang,
+            content=content,
+            embedding=embedding if embedding is not None else self.embedder.embed(content),
+            tokens=set(tokenize(content)),
+            metadata=place_metadata(place),
+        )
+
+    # -- Mise à jour incrémentale (administration F09) -------------------
+    def upsert_place(self, place: dict) -> None:
+        """Remplace un lieu et ses deux passages (FR/EN) dans l'index local."""
+        place_id = place["id"]
+        self.places[place_id] = place
+        self.chunks = [c for c in self.chunks if c.place_id != place_id]
+        for lang in ("fr", "en"):
+            content = place_text(place, lang)
+            self.chunks.append(self._build_chunk(place, lang, content))
+
+    def remove_place(self, place_id: str) -> None:
+        self.places.pop(place_id, None)
+        self.chunks = [c for c in self.chunks if c.place_id != place_id]
+
+    def upsert_chunk(self, place_id: str, lang: str, content: str,
+                     place: dict | None = None,
+                     embedding: list[float] | None = None) -> Chunk:
+        """Remplace (ou ajoute) le passage d'un lieu pour une langue donnée."""
+        self.chunks = [
+            c for c in self.chunks
+            if not (c.place_id == place_id and c.lang == lang)
+        ]
+        info = place or self.places.get(place_id) or {
+            "id": place_id, "city": "", "category": "",
+        }
+        vec = embedding if embedding is not None else self.embedder.embed(content)
+        chunk = Chunk(
+            place_id=place_id,
+            city=str(info.get("city") or ""),
+            category=str(info.get("category") or ""),
+            lang=lang,
+            content=content,
+            embedding=vec,
+            tokens=set(tokenize(content)),
+            metadata=place_metadata(info),
+        )
+        self.chunks.append(chunk)
+        return chunk
+
+    def remove_chunk(self, place_id: str, lang: str) -> None:
+        self.chunks = [
+            c for c in self.chunks
+            if not (c.place_id == place_id and c.lang == lang)
+        ]
 
     # -- Recherche de passages (F04) ------------------------------------
     def search(self, question: str, city: str | None = None,

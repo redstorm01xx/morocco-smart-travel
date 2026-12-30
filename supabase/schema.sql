@@ -29,7 +29,9 @@ create table if not exists public.profiles (
 
 -- ---------------------------------------------------------------------
 -- Lieux touristiques (F03/F09) : gérés depuis le Table Editor Supabase.
--- Données de démonstration : voir data/places.json (31 lieux, 6 villes).
+-- Données de démonstration : voir data/places.json (55 lieux, 6 villes),
+-- chacun avec sa photo réelle Wikimedia Commons (image_url/image_credit,
+-- générées par backend/scripts/fetch_place_photos.py).
 -- ---------------------------------------------------------------------
 create table if not exists public.places (
     id             text primary key,
@@ -53,8 +55,14 @@ create table if not exists public.places (
     latitude       double precision,
     longitude      double precision,
     tags           text[] not null default '{}',
+    image_url      text,
+    image_credit   text,
     created_at     timestamptz not null default now()
 );
+
+-- Migration bases existantes (ajout des photos après coup).
+alter table public.places add column if not exists image_url text;
+alter table public.places add column if not exists image_credit text;
 
 -- ---------------------------------------------------------------------
 -- Base documentaire RAG (F04) : un chunk par lieu et par langue,
@@ -170,6 +178,20 @@ create policy "reviews_own_update" on public.reviews
 create policy "reviews_own_delete" on public.reviews
     for delete using (auth.uid() = user_id);
 
+-- ---------------------------------------------------------------------
+-- Data API privileges (RLS reste la barrière d'accès aux lignes)
+-- ---------------------------------------------------------------------
+grant select on public.places, public.document_chunks, public.reviews
+    to anon, authenticated;
+grant select, insert, update, delete
+    on public.profiles, public.favorites, public.reviews to authenticated;
+
 -- Écriture places/chunks (F09) : réservée au rôle service_role côté
 -- backend/scripts/ingest.py et aux administrateurs via le dashboard
 -- Supabase (qui contourne la RLS). Aucune policy d'écriture publique.
+-- L'upsert PostgREST des chunks nécessite SELECT, INSERT et UPDATE.
+grant select, insert, update on public.document_chunks to service_role;
+
+-- Administration applicative (F09) : appliquer ensuite la migration
+-- supabase/migrations/20261223_admin.sql (rôle app_metadata.role=admin,
+-- policies RLS d'écriture admin, colonnes et trigger de modération des avis).

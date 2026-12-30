@@ -6,10 +6,12 @@ import '../../core/app_constants.dart';
 import '../../core/app_localizations.dart';
 import '../../core/app_theme.dart';
 import '../../state/app_state.dart';
+import '../../widgets/layout.dart';
+import '../admin/admin_screen.dart';
 import '../preferences_screen.dart';
 
-/// Profil de la maquette : modifier les préférences, choisir la langue
-/// (FR/EN, exigence §5), se déconnecter.
+/// Profil : préférences, langue FR/EN (§5), espace administrateur (F09)
+/// et déconnexion.
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
 
@@ -26,6 +28,11 @@ class ProfileTab extends StatelessWidget {
             child: Text(dialogContext.tr('cancel')),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(96, 48),
+              backgroundColor: AppTheme.danger,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(dialogContext.tr('confirm')),
           ),
@@ -42,219 +49,218 @@ class ProfileTab extends StatelessWidget {
     final state = context.watch<AppState>();
     final en = context.isEn;
     final prefs = state.preferences;
+    final email = state.userEmail ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('profile_title'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: AppTheme.accent.withValues(alpha: 0.2),
-                    child: Text(
-                      (state.userEmail ?? '?').isNotEmpty
-                          ? state.userEmail![0].toUpperCase()
-                          : '?',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.accent,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          state.userEmail ?? '',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          state.isDemoMode
-                              ? 'Mode démo local'
-                              : 'Supabase Auth',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.verified_user_outlined,
-                      color: AppTheme.teal),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Préférences actuelles (résumé)
-          if (prefs.interests.isNotEmpty) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      appBar: AppBar(
+        title: FrameAppBarTitle(
+          context.tr('profile_title'),
+          maxWidth: AppTheme.formMaxWidth,
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: ContentFrame(
+          maxWidth: AppTheme.formMaxWidth,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: AppTheme.ink,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Row(
                   children: [
-                    Text(
-                      context.tr('interests_title'),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: AppTheme.accent,
+                      child: Text(
+                        email.isNotEmpty ? email[0].toUpperCase() : '?',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: prefs.interests
-                          .map(
-                            (interest) => Chip(
-                              avatar: Icon(
-                                AppConstants.categoryIcon(interest),
-                                size: 16,
-                                color: AppTheme.accent,
-                              ),
-                              label: Text(
-                                AppConstants.interestLabel(interest, en),
-                              ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            email,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: AppTheme.displayFont,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.onDark,
                             ),
-                          )
-                          .toList(),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            context.tr(
+                              state.isDemoMode
+                                  ? 'profile_demo_mode'
+                                  : 'profile_supabase_mode',
+                            ),
+                            style: const TextStyle(
+                              fontFamily: AppTheme.bodyFont,
+                              fontSize: 12.5,
+                              color: AppTheme.onDarkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    if (prefs.budget != null)
-                      _infoLine(
-                        Icons.payments_outlined,
-                        '${context.tr('budget_title')} : ${AppConstants.budgetLabel(prefs.budget!, en)}',
-                      ),
-                    if (prefs.stayDuration != null)
-                      _infoLine(
-                        Icons.calendar_month_outlined,
-                        '${context.tr('duration_label')} : ${AppConstants.stayDurationLabel(prefs.stayDuration!, en)}',
-                      ),
-                    if (prefs.rhythm != null)
-                      _infoLine(
-                        Icons.speed_outlined,
-                        '${context.tr('rhythm_label')} : ${AppConstants.rhythmLabel(prefs.rhythm!, en)}',
-                      ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
-          // Modifier les préférences (maquette)
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) =>
-                      const PreferencesScreen(isOnboarding: false),
+              const SizedBox(height: 28),
+              Text(
+                context.tr('profile_preferences_title'),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 12),
+              if (prefs.interests.isEmpty)
+                Text(
+                  context.tr('profile_no_interests'),
+                  style: const TextStyle(
+                    fontFamily: AppTheme.bodyFont,
+                    fontSize: 14,
+                    color: AppTheme.textSecondary,
+                    height: 1.4,
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: prefs.interests
+                      .map(
+                        (interest) => Chip(
+                          label: Text(
+                            AppConstants.interestLabel(interest, en),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
-              );
-            },
-            icon: const Icon(Icons.tune_outlined),
-            label: Text(context.tr('profile_edit_preferences')),
-          ),
-          const SizedBox(height: 24),
-          // Choisir la langue (maquette)
-          Text(
-            context.tr('profile_language'),
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'fr', label: Text('Français')),
-              ButtonSegment(value: 'en', label: Text('English')),
+              if (prefs.budget != null ||
+                  prefs.stayDuration != null ||
+                  prefs.rhythm != null) ...[
+                const SizedBox(height: 14),
+                if (prefs.budget != null)
+                  _infoLine(
+                    Icons.payments_outlined,
+                    '${context.tr('budget_title')} : ${AppConstants.budgetLabel(prefs.budget!, en)}',
+                  ),
+                if (prefs.stayDuration != null)
+                  _infoLine(
+                    Icons.calendar_month_outlined,
+                    '${context.tr('duration_label')} : ${AppConstants.stayDurationLabel(prefs.stayDuration!, en)}',
+                  ),
+                if (prefs.rhythm != null)
+                  _infoLine(
+                    Icons.speed_outlined,
+                    '${context.tr('rhythm_label')} : ${AppConstants.rhythmLabel(prefs.rhythm!, en)}',
+                  ),
+              ],
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const PreferencesScreen(isOnboarding: false),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.tune_outlined),
+                label: Text(context.tr('profile_edit_preferences')),
+              ),
+              // Espace administrateur (F09) : l'entrée n'est proposée qu'aux
+              // comptes dont `app_metadata.role == 'admin'`.
+              if (state.isAdmin) ...[
+                const SizedBox(height: 32),
+                const Divider(height: 1),
+                const SizedBox(height: 22),
+                Text(
+                  context.tr('admin_entry_title'),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  context.tr('admin_entry_subtitle'),
+                  style: const TextStyle(
+                    fontFamily: AppTheme.bodyFont,
+                    fontSize: 13.5,
+                    color: AppTheme.textSecondary,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const AdminScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.lock_open_outlined),
+                  label: Text(context.tr('admin_entry_button')),
+                ),
+              ],
+              const SizedBox(height: 32),
+              const Divider(height: 1),
+              const SizedBox(height: 22),
+              Text(
+                context.tr('profile_language'),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 14),
+              SegmentedButton<String>(
+                expandedInsets: EdgeInsets.zero,
+                segments: const [
+                  ButtonSegment(value: 'fr', label: Text('Français')),
+                  ButtonSegment(value: 'en', label: Text('English')),
+                ],
+                selected: {prefs.language},
+                onSelectionChanged: (selection) {
+                  state.setLanguage(selection.first);
+                },
+              ),
+              const SizedBox(height: 26),
+              const Divider(height: 1),
+              const SizedBox(height: 18),
+              _infoLine(Icons.lock_outline, context.tr('profile_data_note')),
+              const SizedBox(height: 10),
+              _infoLine(
+                state.apiOnline == true
+                    ? Icons.cloud_done_outlined
+                    : Icons.cloud_off_outlined,
+                '${context.tr('profile_api_label')} : ${AppConfig.apiBaseUrl}',
+              ),
+              const SizedBox(height: 28),
+              OutlinedButton.icon(
+                onPressed: () => _confirmLogout(context),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppTheme.danger),
+                ),
+                icon: const Icon(Icons.logout, color: AppTheme.danger),
+                label: Text(
+                  context.tr('profile_logout'),
+                  style: const TextStyle(color: AppTheme.danger),
+                ),
+              ),
             ],
-            selected: {prefs.language},
-            onSelectionChanged: (selection) {
-              state.setLanguage(selection.first);
-            },
           ),
-          const SizedBox(height: 24),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.lock_outline,
-                      size: 18, color: AppTheme.textSecondary),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      context.tr('profile_data_note'),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Icon(
-                    state.apiOnline == true
-                        ? Icons.cloud_done_outlined
-                        : Icons.cloud_off_outlined,
-                    size: 18,
-                    color: state.apiOnline == true
-                        ? AppTheme.teal
-                        : AppTheme.textSecondary,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '${context.tr('profile_api_label')} : ${AppConfig.apiBaseUrl}',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 28),
-          // Se déconnecter (maquette)
-          OutlinedButton.icon(
-            onPressed: () => _confirmLogout(context),
-            icon: const Icon(Icons.logout, color: AppTheme.danger),
-            label: Text(
-              context.tr('profile_logout'),
-              style: const TextStyle(color: AppTheme.danger),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -263,15 +269,21 @@ class ProfileTab extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 17, color: AppTheme.accent),
-          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon, size: 17, color: AppTheme.accentDark),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
               style: const TextStyle(
+                fontFamily: AppTheme.bodyFont,
                 fontSize: 13.5,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textPrimary,
+                height: 1.45,
               ),
             ),
           ),

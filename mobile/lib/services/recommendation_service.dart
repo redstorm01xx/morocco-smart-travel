@@ -1,6 +1,7 @@
 import '../models/chat_message.dart';
 import '../models/place.dart';
 import '../models/user_preferences.dart';
+import 'chat_intent_engine.dart';
 
 /// Moteur local de recommandation et de réponse ancrée, miroir côté mobile
 /// du backend FastAPI :
@@ -38,9 +39,7 @@ class RecommendationService {
     final filtered = city == null
         ? places
         : places.where((p) => p.city == city).toList();
-    final scored = filtered
-        .map((p) => (coldStartScore(p, profile), p))
-        .toList()
+    final scored = filtered.map((p) => (coldStartScore(p, profile), p)).toList()
       ..sort((a, b) => b.$1.compareTo(a.$1));
     return scored.take(limit).map((e) => e.$2).toList();
   }
@@ -56,8 +55,10 @@ class RecommendationService {
       var score = 0.0;
       if (place.category == source.category) score += 3.0;
       if (place.city == source.city) score += 1.5;
-      final sharedTags =
-          place.tags.toSet().intersection(source.tags.toSet()).length;
+      final sharedTags = place.tags
+          .toSet()
+          .intersection(source.tags.toSet())
+          .length;
       score += sharedTags * 1.0;
       score += place.rating / 10.0;
       scored.add((score, place));
@@ -67,29 +68,31 @@ class RecommendationService {
   }
 
   /// Recherche lexicale (repli local du RAG) : compte les mots de la question
-  /// présents dans le texte du lieu, bonus ville/catégorie.
+  /// présents dans le texte du lieu, bonus ville/catégorie. Les accents et la
+  /// casse sont neutralisés des deux côtés pour retrouver « medina » comme
+  /// « médina ».
   static List<(Place, double)> localSearch(
     String question,
     List<Place> places, {
     String? city,
   }) {
-    final tokens = question
-        .toLowerCase()
-        .split(RegExp(r'[^a-zàâäéèêëîïôöùûüç0-9]+'))
+    final tokens = ChatIntentEngine.normalize(question)
+        .split(RegExp(r'[^a-z0-9]+'))
         .where((t) => t.length > 2)
         .toList();
     if (tokens.isEmpty) return [];
     final scored = <(Place, double)>[];
     for (final place in places) {
       if (city != null && place.city != city) continue;
-      final text = place.searchableText();
+      final text = ChatIntentEngine.normalize(place.searchableText());
       var hits = 0;
       for (final token in tokens) {
         if (text.contains(token)) hits++;
       }
       if (hits == 0) continue;
       var score = hits.toDouble();
-      if (tokens.any((t) => place.city.toLowerCase().contains(t))) {
+      final normalizedCity = ChatIntentEngine.normalize(place.city);
+      if (tokens.any((t) => normalizedCity.contains(t))) {
         score += 1.0;
       }
       scored.add((place, score));
@@ -98,62 +101,80 @@ class RecommendationService {
     return scored.take(4).toList();
   }
 
-  /// Réponse extractive locale, construite uniquement à partir des lieux
-  /// retrouvés, avec sources citées (même contrat que le backend).
+  /// Réponse locale (repli hors-ligne), construite uniquement à partir des
+  /// lieux retrouvés, avec sources citées (même contrat que le backend).
+  ///
+  /// Les règles d'intention, de langue et de suivi sont celles de
+  /// [ChatIntentEngine] (miroir de `backend/app/conversation.py`) : une
+  /// salutation, une présentation, un rappel de prénom ou une question hors
+  /// périmètre ne déclenche aucune recherche et ne cite aucun lieu ; seule
+  /// une question touristique (ou son suivi court) interroge le guide.
   static ({String answer, List<ChatSource> sources}) localChatAnswer({
     required String question,
     required List<Place> places,
     required UserPreferences profile,
     String? city,
+    List<Map<String, String>> history = const [],
   }) {
     final en = profile.isEn;
-    final found = localSearch(question, places, city: city);
+    final analysis = ChatIntentEngine.analyseTurn(
+      question,
+      history: history,
+      lang: en ? 'en' : 'fr',
+    );
+    if (analysis.intent != 'tourism') {
+      return (answer: analysis.reply ?? '', sources: const []);
+    }
+
+    final query = analysis.retrievalQuery ?? question.trim();
+    final effectiveCity = city ?? analysis.fallbackCity;
+    final found = localSearch(query, places, city: effectiveCity);
     if (found.isEmpty) {
-      return (
-        answer: en
-            ? 'I could not find reliable information about this in the guide. '
-                'Try asking about a specific place or city (Marrakech, Fès, Agadir…).'
-            : 'Je n\'ai pas trouvé d\'information fiable sur ce point dans le guide. '
-                'Essayez de demander un lieu ou une ville précise (Marrakech, Fès, Agadir…).',
-        sources: const [],
-      );
+      return (answer: ChatIntentEngine.noSourceReply(en), sources: const []);
     }
 
     final lines = <String>[
-      en
-          ? 'Based on the guide, here is what best matches your question:'
-          : 'D\'après le guide, voici ce qui correspond le mieux à votre question :',
+      en ? 'Based on the guide, here is what best matches your question:' : 'D\'après le guide, voici ce qui correspond le mieux à votre question :',
     ];
     final sources = <ChatSource>[];
     for (var i = 0; i < found.length; i++) {
       final place = found[i].$1;
       lines.add('');
       lines.add(
-          '[${i + 1}] ${place.name(en)} (${place.city}) — ${place.description(en)}');
-      lines.add(en
-          ? '    Practical info: ${place.hours(en)}; ${place.price(en)}.'
-          : '    Infos pratiques : ${place.hours(en)} ; ${place.price(en)}.');
-      sources.add(ChatSource(
-        placeId: place.id,
-        nameFr: place.nameFr,
-        nameEn: place.nameEn,
-        city: place.city,
-        category: place.category,
-        score: found[i].$2,
-      ));
+        '[${i + 1}] ${place.name(en)} (${place.city}) — ${place.description(en)}',
+      );
+      lines.add(
+        en
+            ? '    Practical info: ${place.hours(en)}; ${place.price(en)}.'
+            : '    Infos pratiques : ${place.hours(en)} ; ${place.price(en)}.',
+      );
+      sources.add(
+        ChatSource(
+          placeId: place.id,
+          nameFr: place.nameFr,
+          nameEn: place.nameEn,
+          city: place.city,
+          category: place.category,
+          score: found[i].$2,
+        ),
+      );
     }
 
     final top = found.first.$1;
     final notes = <String>[];
     if (profile.interests.contains(top.category)) {
-      notes.add(en
-          ? '"${top.name(en)}" matches your interests.'
-          : '« ${top.name(en)} » correspond à vos centres d\'intérêt.');
+      notes.add(
+        en
+            ? '"${top.name(en)}" matches your interests.'
+            : '« ${top.name(en)} » correspond à vos centres d\'intérêt.',
+      );
     }
     if (profile.budget == 'economique' && top.priceLevel == 0) {
-      notes.add(en
-          ? 'Free entry: suitable for a tight budget.'
-          : 'Entrée gratuite : adapté à un budget économique.');
+      notes.add(
+        en
+            ? 'Free entry: suitable for a tight budget.'
+            : 'Entrée gratuite : adapté à un budget économique.',
+      );
     }
     if (notes.isNotEmpty) {
       lines.add('');

@@ -3,53 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/app_localizations.dart';
 import '../../../core/app_theme.dart';
 
-/// En-tête commun aux écrans d'authentification.
-class AuthHeader extends StatelessWidget {
-  const AuthHeader({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: AppTheme.accent.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.border),
-          ),
-          child: const Icon(
-            Icons.explore_outlined,
-            size: 36,
-            color: AppTheme.accent,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          context.tr('app_title'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          context.tr('app_tagline'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppTheme.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Carte d'information (mode démo / Supabase) sous le bouton principal.
+/// Note discrète (mode démo / Supabase) sous les actions du formulaire.
 class AuthBannerCard extends StatelessWidget {
   final IconData icon;
   final String text;
@@ -58,27 +12,23 @@ class AuthBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 18, color: AppTheme.textSecondary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                text,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.textSecondary,
-                  height: 1.35,
-                ),
-              ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 17, color: AppTheme.textSecondary),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontFamily: AppTheme.bodyFont,
+              fontSize: 12.5,
+              color: AppTheme.textSecondary,
+              height: 1.45,
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -94,7 +44,10 @@ class EmailField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.email],
       autocorrect: false,
+      enableSuggestions: false,
       decoration: InputDecoration(
         labelText: context.tr('email_label'),
         hintText: context.tr('email_hint'),
@@ -119,6 +72,8 @@ class PasswordField extends StatelessWidget {
   final bool obscure;
   final VoidCallback onToggleObscure;
   final String? Function(String?)? validator;
+  final TextInputAction textInputAction;
+  final void Function(String)? onSubmitted;
 
   const PasswordField({
     super.key,
@@ -128,6 +83,8 @@ class PasswordField extends StatelessWidget {
     required this.obscure,
     required this.onToggleObscure,
     this.validator,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
   });
 
   @override
@@ -136,16 +93,21 @@ class PasswordField extends StatelessWidget {
       controller: controller,
       obscureText: obscure,
       autocorrect: false,
+      enableSuggestions: false,
+      textInputAction: textInputAction,
+      onFieldSubmitted: onSubmitted,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           onPressed: onToggleObscure,
+          tooltip: context.tr(obscure ? 'show_password' : 'hide_password'),
           icon: Icon(obscure ? Icons.visibility : Icons.visibility_off),
         ),
       ),
-      validator: validator ??
+      validator:
+          validator ??
           (value) {
             if (value == null || value.length < 6) {
               return context.trPeek('error_password_short');

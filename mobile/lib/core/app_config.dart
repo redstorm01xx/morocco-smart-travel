@@ -12,16 +12,18 @@
 /// mode démo local (authentification et données persistées sur l'appareil)
 /// afin de rester démontrable sans projet Supabase provisionné.
 class AppConfig {
-  static const String supabaseUrl =
-      String.fromEnvironment('SUPABASE_URL');
-  static const String _supabasePublishableKey =
-      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-  static const String _supabaseAnonKey =
-      String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String _supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
+  static const String _supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+  );
 
   /// Clé publique Supabase (publishable key récente ou anon key).
-  static const String supabaseKey =
-      _supabasePublishableKey != '' ? _supabasePublishableKey : _supabaseAnonKey;
+  static const String supabaseKey = _supabasePublishableKey != ''
+      ? _supabasePublishableKey
+      : _supabaseAnonKey;
 
   /// Backend FastAPI (RAG). Sur émulateur Android, utiliser 10.0.2.2
   /// (l'hôte de développement vu depuis l'émulateur).
@@ -30,6 +32,5 @@ class AppConfig {
     defaultValue: 'http://127.0.0.1:8000',
   );
 
-  static const bool supabaseConfigured =
-      supabaseUrl != '' && supabaseKey != '';
+  static const bool supabaseConfigured = supabaseUrl != '' && supabaseKey != '';
 }
