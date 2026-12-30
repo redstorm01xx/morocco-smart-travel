@@ -60,6 +60,13 @@ def _http_error(resp: httpx.Response) -> SupabaseAdminError:
     status = resp.status_code
     detail = _detail_from_response(resp)
     code = _error_code_from_response(resp)
+    migration_needed = (
+        "Migration d'administration non appliquée sur ce projet Supabase : "
+        "exécutez supabase/migrations/20261223_admin.sql dans l'éditeur SQL "
+        "Supabase, puis réessayez."
+    )
+    if status == 404 and code == "PGRST202":
+        return SupabaseAdminError(502, migration_needed, upstream_status=status)
     if status == 404:
         return SupabaseAdminError(404, "Ressource introuvable dans Supabase.", upstream_status=status)
     if status == 409:
@@ -69,11 +76,10 @@ def _http_error(resp: httpx.Response) -> SupabaseAdminError:
             upstream_status=status,
         )
     if status in (400, 422):
-        if code == "42703" or "does not exist" in detail:
+        if code == "42703" or "does not exist" in detail.lower():
             return SupabaseAdminError(
                 422,
-                "Le schéma Supabase ne correspond pas : avez-vous exécuté la migration "
-                "d'administration (supabase/migrations/) et rechargé le cache du schéma ?",
+                f"{migration_needed} Détail : {detail}" if detail else migration_needed,
                 upstream_status=status,
             )
         return SupabaseAdminError(
@@ -82,6 +88,12 @@ def _http_error(resp: httpx.Response) -> SupabaseAdminError:
             upstream_status=status,
         )
     if status in (401, 403):
+        if code == "42501" or "permission denied" in detail.lower():
+            return SupabaseAdminError(
+                502,
+                f"{migration_needed} Détail : {detail}" if detail else migration_needed,
+                upstream_status=status,
+            )
         return SupabaseAdminError(
             502,
             "Supabase a refusé l'opération côté serveur (clé service_role invalide ou permissions insuffisantes).",

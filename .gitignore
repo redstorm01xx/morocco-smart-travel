@@ -1,13 +1,32 @@
+# Secrets et configuration locale (ne jamais committer)
+.env
+.env.*
+!.env.example
+backend/.env
+*.secret
+*.pem
+*.key
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+mobile/.run_local.ps1
+.agents/
+
 # Python / backend
 __pycache__/
 *.py[cod]
 .venv/
-backend/.env
+.pytest_cache/
 
 # Flutter / Dart (les .gitignore générés dans mobile/ restent actifs)
 .dart_tool/
 build/
+.flutter-plugins
+.flutter-plugins-dependencies
 .packages
+coverage/
+.idea/
 
 # Divers
 *.log

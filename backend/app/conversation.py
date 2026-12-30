@@ -282,16 +282,27 @@ _CONTEXT_HINT_RE = re.compile(
 _FOLLOWUP_START_RE = re.compile(r"^(?:et|and|what about|how about|et pour|et si|alors|so)\b")
 
 
+def mentioned_cities(text: str) -> list[str]:
+    """Villes couvertes citées dans le texte, dans leur ordre d'apparition.
+
+    Les alias d'une même ville (« Marrakech » / « Marrakesh », « Fès » / « Fez »)
+    sont rabattus sur le nom canonique et dédupliqués.
+    """
+    cities: list[str] = []
+    for match in _CITY_RE.finditer(phrase(text)):
+        alias = match.group(1)
+        for city, aliases in _CITY_ALIASES.items():
+            if alias in aliases:
+                if city not in cities:
+                    cities.append(city)
+                break
+    return cities
+
+
 def detect_city(text: str) -> str | None:
     """Ville couverte explicitement citée dans le texte (une seule)."""
-    matches = {m.group(1) for m in _CITY_RE.finditer(phrase(text))}
-    if len(matches) != 1:
-        return None
-    alias = next(iter(matches))
-    for city, aliases in _CITY_ALIASES.items():
-        if alias in aliases:
-            return city
-    return None
+    cities = mentioned_cities(text)
+    return cities[0] if len(cities) == 1 else None
 
 
 def is_tourism_text(text: str) -> bool:
@@ -444,10 +455,14 @@ def _needs_history_context(question: str, history: Sequence[dict] | None) -> boo
     if not previous:
         return False
     ph = phrase(question)
+    # Une question qui nomme une ville est autonome : elle ne doit pas
+    # hériter du contexte (et donc d'une autre ville) du tour précédent.
+    if mentioned_cities(question):
+        return False
     if _is_follow_up_phrase(ph):
         return True
     tokens = ph.split()
-    return len(tokens) <= 4 and detect_city(question) is None
+    return len(tokens) <= 4
 
 
 def build_retrieval_query(question: str, history: Sequence[dict] | None) -> str:
@@ -503,7 +518,10 @@ def analyse_turn(
             known_name,
             retrieval_query=build_retrieval_query(raw, turns),
             follow_up=uses_context,
-            fallback_city=detect_city(previous) if uses_context and previous else None,
+            fallback_city=(
+                detect_city(raw)
+                or (detect_city(previous) if uses_context and previous else None)
+            ),
         )
 
     return TurnAnalysis("out_of_scope", _reply("out_of_scope", language, known_name), known_name)

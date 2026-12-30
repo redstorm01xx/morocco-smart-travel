@@ -40,6 +40,60 @@ def test_chat_city_filter():
     assert all(s["city"] == "Marrakech" for s in data["sources"])
 
 
+def test_chat_question_city_overrides_selected_chip():
+    r = client.post("/chat", json={
+        "question": "Que visiter à Agadir ?",
+        "city": "Casablanca",
+        "language": "fr",
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data["sources"]
+    assert all(s["city"] == "Agadir" for s in data["sources"])
+    assert "Casablanca" not in data["answer"]
+
+
+def test_chat_city_in_question_is_used_without_chip():
+    r = client.post("/chat", json={
+        "question": "Quels jardins visiter à Marrakech ?",
+        "language": "fr",
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data["sources"]
+    assert all(s["city"] == "Marrakech" for s in data["sources"])
+
+
+def test_chat_follow_up_keeps_previous_city_over_chip():
+    r = client.post("/chat", json={
+        "question": "Et les horaires ?",
+        "city": "Rabat",
+        "language": "fr",
+        "history": [
+            {"role": "user", "content": "Que visiter à Fès ?"},
+            {"role": "assistant", "content": "Voici des lieux à Fès [1]."},
+        ],
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data["sources"]
+    assert all(s["city"] == "Fès" for s in data["sources"])
+    assert "Rabat" not in data["answer"]
+
+
+def test_chat_two_cities_do_not_get_truncated_by_a_chip():
+    r = client.post("/chat", json={
+        "question": "Que visiter à Marrakech et à Fès ?",
+        "city": "Casablanca",
+        "language": "fr",
+    })
+    assert r.status_code == 200
+    data = r.json()
+    assert data["sources"]
+    assert {s["city"] for s in data["sources"]} <= {"Marrakech", "Fès"}
+    assert {"Marrakech", "Fès"} <= {s["city"] for s in data["sources"]}
+
+
 def test_chat_no_source_refuses_to_invent():
     r = client.post("/chat", json={
         "question": "xyzzy plugh quantumflux zebra quasar blorple",

@@ -122,32 +122,34 @@ PostgreSQL jetable, voir « Vérification de la migration et de la RLS »).
 ```powershell
 cd mobile
 flutter pub get
-flutter run
 ```
 
-Par défaut (aucun `--dart-define`), l'app fonctionne en **mode démo local** :
-compte et données (préférences, favoris, avis, historique) sont conservés
-sur l'appareil, et l'assistant utilise le moteur local ancré sur les lieux
-du guide. Le bandeau des écrans d'authentification et l'indicateur de
-l'Accueil signalent cet état.
-
-Avec backend démarré (web/desktop) :
-
-```powershell
-flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000
-```
-
-Sur **émulateur Android**, `127.0.0.1` désigne l'émulateur lui-même :
-utiliser `--dart-define=API_BASE_URL=http://10.0.2.2:8000`.
-
-Avec un **projet Supabase** provisionné :
+L'app est **toujours connectée à Supabase** : aucun mode démo local n'existe.
+Pour des raisons de sécurité, **aucune URL de projet ni clé n'est stockée dans
+ce dépôt**. Fournissez-les à chaque lancement/compilation via `--dart-define`
+(ou un script local ignoré par Git, par exemple `mobile/.run_local.ps1`) :
 
 ```powershell
 flutter run `
   --dart-define=SUPABASE_URL=https://<ref>.supabase.co `
   --dart-define=SUPABASE_PUBLISHABLE_KEY=<clé publique> `
-  --dart-define=API_BASE_URL=http://10.0.2.2:8000
+  --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```
+
+Seule une **clé publique** (`sb_publishable_...` ou clé `anon` legacy,
+protégée par les policies RLS) est acceptée par l'application : `AppConfig`
+refuse explicitement une clé `service_role` (`sb_secret_...`) ou un Personal
+Access Token (`sbp_...`). Ces secrets restent exclusivement côté backend /
+outils d'administration, dans `backend/.env` (ignoré par Git).
+
+La session Supabase est persistée et renouvelée automatiquement au redémarrage
+et au retour de l'application ; en cas de coupure réseau, l'application réessaie
+puis propose « Réessayer » sans jamais basculer en mode démo local. Sans
+`--dart-define`, un écran explicite indique la configuration manquante.
+
+Sur **émulateur Android**, `127.0.0.1` désigne l'émulateur lui-même :
+utiliser `--dart-define=API_BASE_URL=http://10.0.2.2:8000`. Sur un appareil
+physique, indiquer l'adresse LAN de la machine qui héberge le backend.
 
 ### 3. Supabase (S2/S3 du planning)
 
@@ -173,10 +175,11 @@ flutter run `
 6. Créer le compte administrateur : voir « Administration (F09) — compte
    administrateur ».
 
-Quand `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` sont fournis à Flutter,
-l'application charge le catalogue Supabase (avec repli sur les assets si la
-table est vide ou indisponible) et synchronise profils, favoris et avis sous
-les policies RLS. Sans ces valeurs, elle garde le mode démo local.
+L'application charge le catalogue Supabase (avec repli sur les assets si la
+table est vide ou momentanément indisponible) et synchronise profils, favoris
+et avis sous les policies RLS. La connexion Supabase est conservée entre les
+redémarrages : Supabase persiste le jeton de session et le renouvelle
+automatiquement (`persistSession`, `autoRefreshToken`).
 
 La dimension du schéma (`vector(384)`) correspond au provider local et aux
 modèles type multilingual-MiniLM. Si un modèle d'embeddings distant

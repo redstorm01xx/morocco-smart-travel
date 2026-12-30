@@ -569,6 +569,18 @@ def test_admin_place_identifier_validation(fake_store):
     assert missing.status_code == 404
 
 
+def test_supabase_missing_migration_gives_actionable_detail():
+    for status, payload, code in (
+        (403, {"code": "42501", "message": "permission denied for table places"}, "42501"),
+        (400, {"code": "42703", "message": "column reviews.moderation_status does not exist"}, "42703"),
+        (404, {"code": "PGRST202", "message": "Could not find function public.is_admin"}, "PGRST202"),
+    ):
+        error = supabase_admin._http_error(_http_response(status, payload))
+        assert error.detail, code
+        assert "20261223_admin.sql" in error.detail, code
+        assert "éditeur SQL" in error.detail, code
+
+
 def test_admin_requires_supabase_configuration(monkeypatch, admin_override):
     monkeypatch.setenv("SUPABASE_URL", "")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "")

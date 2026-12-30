@@ -133,6 +133,8 @@ String authErrorMessage(BuildContext context, String code) {
       return context.trPeek('error_no_account');
     case 'wrong_credentials':
       return context.trPeek('error_wrong_credentials');
+    case 'network':
+      return context.trPeek('error_network');
     case 'consent_required':
       return context.trPeek('consent_required');
     default:

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../data/places_repository.dart';
 import '../data/seed_reviews.dart';
@@ -144,7 +145,12 @@ class AppState extends ChangeNotifier {
       ..clear()
       ..addAll(storage.chatHistory.map(ChatMessage.fromJson));
 
-    final session = authService.currentEmail ?? storage.sessionEmail;
+    // En mode Supabase, la session fait autorité : on ne restaure jamais un
+    // e-mail issu du cache local si la session Supabase a expiré ou été
+    // invalidée, sous peine d'afficher un état « connecté » sans jeton valide.
+    final session = authService.isDemo
+        ? (authService.currentEmail ?? storage.sessionEmail)
+        : authService.currentEmail;
     if (session != null && session.isNotEmpty) {
       _userEmail = session;
     }
@@ -242,6 +248,40 @@ class AppState extends ChangeNotifier {
     _userEmail = null;
     notifyListeners();
     await logout();
+  }
+
+  /// Resynchronise les données Supabase au retour de l'application au premier
+  /// plan (après une coupure réseau ou une mise en veille prolongée).
+  Future<void> resync() async {
+    if (supabaseUserData == null) return;
+    try {
+      final remotePlaces = await supabaseUserData!.loadPlaces();
+      if (remotePlaces.isNotEmpty) _places = remotePlaces;
+    } catch (_) {
+      // Le catalogue embarqué reste disponible si Supabase est injoignable.
+    }
+    if (_userEmail != null) await _loadSupabaseUserData();
+    apiOnline = await apiClient.health();
+    notifyListeners();
+  }
+
+  /// Synchronise l'état de l'application avec les changements de session
+  /// Supabase (jeton renouvelé, déconnexion côté serveur, connexion).
+  Future<void> syncAuthState({required sb.AuthChangeEvent event}) async {
+    if (authService.isDemo) return;
+    _userEmail = authService.currentEmail;
+    if (event == sb.AuthChangeEvent.signedOut) {
+      _userEmail = null;
+      _favoriteIds = {};
+      _userReviews = [];
+      _preferences = const UserPreferences();
+      _sessionNotice = 'session_expired';
+    } else if (event == sb.AuthChangeEvent.signedIn ||
+        event == sb.AuthChangeEvent.tokenRefreshed) {
+      _sessionNotice = null;
+      if (_userEmail != null) await _loadSupabaseUserData();
+    }
+    notifyListeners();
   }
 
   // ------------------------------------------------------- préférences (F02)

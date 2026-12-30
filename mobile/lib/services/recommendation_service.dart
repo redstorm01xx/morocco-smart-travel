@@ -75,6 +75,8 @@ class RecommendationService {
     String question,
     List<Place> places, {
     String? city,
+    List<String>? allowedCities,
+    int limit = 4,
   }) {
     final tokens = ChatIntentEngine.normalize(question)
         .split(RegExp(r'[^a-z0-9]+'))
@@ -82,8 +84,14 @@ class RecommendationService {
         .toList();
     if (tokens.isEmpty) return [];
     final scored = <(Place, double)>[];
+    final wantedCities = allowedCities != null
+        ? allowedCities.map(ChatIntentEngine.normalize).toSet()
+        : (city == null ? null : {ChatIntentEngine.normalize(city)});
     for (final place in places) {
-      if (city != null && place.city != city) continue;
+      if (wantedCities != null &&
+          !wantedCities.contains(ChatIntentEngine.normalize(place.city))) {
+        continue;
+      }
       final text = ChatIntentEngine.normalize(place.searchableText());
       var hits = 0;
       for (final token in tokens) {
@@ -98,7 +106,7 @@ class RecommendationService {
       scored.add((place, score));
     }
     scored.sort((a, b) => b.$2.compareTo(a.$2));
-    return scored.take(4).toList();
+    return scored.take(limit).toList();
   }
 
   /// Réponse locale (repli hors-ligne), construite uniquement à partir des
@@ -127,8 +135,28 @@ class RecommendationService {
     }
 
     final query = analysis.retrievalQuery ?? question.trim();
-    final effectiveCity = city ?? analysis.fallbackCity;
-    final found = localSearch(query, places, city: effectiveCity);
+    // Même priorité que le backend : les villes nommées dans la question
+    // priment sur la puce sélectionnée, et seules ces villes sont autorisées.
+    final mentioned = ChatIntentEngine.mentionedCities(question);
+    final fallbackCity = analysis.fallbackCity ?? city;
+    final cities = mentioned.isNotEmpty ? mentioned : [?fallbackCity];
+    List<(Place, double)> found;
+    if (cities.length > 1) {
+      final perCity = cities
+          .map((name) => localSearch(query, places, city: name, limit: 2))
+          .toList();
+      found = [
+        for (var rank = 0; rank < 2; rank++)
+          for (final rows in perCity)
+            if (rank < rows.length) rows[rank],
+      ].take(4).toList();
+    } else {
+      found = localSearch(
+        query,
+        places,
+        city: cities.isEmpty ? null : cities.first,
+      );
+    }
     if (found.isEmpty) {
       return (answer: ChatIntentEngine.noSourceReply(en), sources: const []);
     }

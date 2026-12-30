@@ -8,7 +8,9 @@ from app import providers
 from app.conversation import (
     MAX_HISTORY_MESSAGES,
     analyse_turn,
+    detect_city,
     find_introduced_name,
+    mentioned_cities,
     trim_history,
 )
 from app.main import ENGINE, _extractive_answer, _sources_for, app
@@ -177,6 +179,27 @@ def test_name_extraction_and_false_positives():
     assert find_introduced_name("je suis fatigué") is None
     assert find_introduced_name("I am tired") is None
     assert find_introduced_name("je m'appelle pas") is None
+
+
+def test_city_detection_handles_aliases_and_multiple_cities():
+    assert mentioned_cities("Que faire à Marrakech et à Fès ?") == ["Marrakech", "Fès"]
+    assert mentioned_cities("Things to do in Fez and Marrakesh") == ["Fès", "Marrakech"]
+    assert mentioned_cities("Que visiter au Maroc ?") == []
+    assert detect_city("Marrakesh, jardins et palais") == "Marrakech"
+    assert detect_city("Marrakech ou Marrakesh ?") == "Marrakech"
+    assert detect_city("Marrakech et Fès") is None
+
+
+def test_city_in_current_question_overrides_follow_up_context():
+    analysis = analyse_turn(
+        "Et à Agadir ?",
+        [{"role": "user", "content": "Que visiter à Fès ?"}],
+        "fr",
+    )
+    assert analysis.intent == "tourism"
+    assert analysis.follow_up is False
+    assert analysis.fallback_city == "Agadir"
+    assert "Fès" not in (analysis.retrieval_query or "")
 
 
 def test_tourism_guards_do_not_mistake_common_sentences_for_travel():

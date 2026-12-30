@@ -1,6 +1,17 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import 'storage_service.dart';
+
+bool _isNetworkFailure(Object error) {
+  final text = error.toString().toLowerCase();
+  return text.contains('socketexception') ||
+      text.contains('clientexception') ||
+      text.contains('handshakerequest') ||
+      text.contains('connection') ||
+      text.contains('network') ||
+      text.contains('timeout') ||
+      text.contains('failed to host');
+}
 
 /// Résultat d'une opération d'authentification (F01).
 class AuthResult {
@@ -60,7 +71,7 @@ abstract class AuthService {
 /// Authentification Supabase Auth (F01) — utilisée dès que
 /// SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY sont fournis via --dart-define.
 class SupabaseAuthService implements AuthService {
-  GoTrueClient get _auth => Supabase.instance.client.auth;
+  sb.GoTrueClient get _auth => sb.Supabase.instance.client.auth;
 
   @override
   bool get isDemo => false;
@@ -106,9 +117,18 @@ class SupabaseAuthService implements AuthService {
       final user = res.user;
       if (user == null) throw const AuthException('wrong_credentials');
       return AuthResult(email: user.email ?? email.trim());
-    } on AuthException {
-      rethrow;
-    } catch (_) {
+    } on sb.AuthException catch (e) {
+      final code = (e.code ?? '').toLowerCase();
+      final status = e.statusCode is int ? e.statusCode as int : null;
+      if (code == 'invalid_credentials' || status == 401) {
+        throw const AuthException('wrong_credentials');
+      }
+      if (status == null || status >= 500) {
+        throw const AuthException('network');
+      }
+      throw const AuthException('generic');
+    } catch (e) {
+      if (_isNetworkFailure(e)) throw const AuthException('network');
       throw const AuthException('wrong_credentials');
     }
   }
@@ -129,9 +149,20 @@ class SupabaseAuthService implements AuthService {
         sessionCreated: res.session != null,
         consentGiven: consent,
       );
-    } on AuthException {
-      rethrow;
-    } catch (_) {
+    } on sb.AuthException catch (e) {
+      final code = (e.code ?? '').toLowerCase();
+      final status = e.statusCode is int ? e.statusCode as int : null;
+      if (code == 'user_already_exists' ||
+          code == 'email_exists' ||
+          (status == 422 && code.contains('exists'))) {
+        throw const AuthException('account_exists');
+      }
+      if (status == null || status >= 500) {
+        throw const AuthException('network');
+      }
+      throw const AuthException('generic');
+    } catch (e) {
+      if (_isNetworkFailure(e)) throw const AuthException('network');
       throw const AuthException('generic');
     }
   }

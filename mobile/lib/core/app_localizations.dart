@@ -547,6 +547,23 @@ const Map<String, Map<String, String>> _strings = {
   },
 
   // Divers
+  'supabase_connecting': {
+    'fr': 'Connexion à Supabase…',
+    'en': 'Connecting to Supabase…',
+  },
+  'supabase_connection_error': {
+    'fr': 'Impossible de joindre Supabase. Vérifiez votre connexion internet puis réessayez.',
+    'en': 'Unable to reach Supabase. Check your internet connection and try again.',
+  },
+  'supabase_missing_config': {
+    'fr': 'Configuration Supabase absente. Relancez avec --dart-define=SUPABASE_URL et --dart-define=SUPABASE_PUBLISHABLE_KEY (clé publique, jamais de secret).',
+    'en': 'Missing Supabase configuration. Run with --dart-define=SUPABASE_URL and --dart-define=SUPABASE_PUBLISHABLE_KEY (public key, never a secret).',
+  },
+  'retry': {'fr': 'Réessayer', 'en': 'Try again'},
+  'error_network': {
+    'fr': 'Connexion impossible. Vérifiez votre connexion internet puis réessayez.',
+    'en': 'Connection failed. Check your internet connection and try again.',
+  },
   'error_generic': {
     'fr': 'Une erreur est survenue. Réessayez.',
     'en': 'Something went wrong. Please retry.',

@@ -5,6 +5,7 @@ import '../../core/app_constants.dart';
 import '../../core/app_localizations.dart';
 import '../../core/app_theme.dart';
 import '../../models/chat_message.dart';
+import '../../services/chat_intent_engine.dart';
 import '../../state/app_state.dart';
 import '../../widgets/filter_chips.dart';
 import '../../widgets/layout.dart';
@@ -50,6 +51,15 @@ class _AssistantTabState extends State<AssistantTab> {
     final text = (preset ?? _controller.text).trim();
     if (text.isEmpty) return;
     if (preset == null) _controller.clear();
+    // La ville citée dans la question prime sur la puce : on aligne l'état
+    // de l'interface sur la ville réellement utilisée pour la réponse.
+    final mentioned = ChatIntentEngine.mentionedCities(text);
+    final effectiveContextCity = mentioned.length == 1
+        ? mentioned.first
+        : (mentioned.length > 1 ? null : _contextCity);
+    if (effectiveContextCity != _contextCity) {
+      setState(() => _contextCity = effectiveContextCity);
+    }
     final pending = state.sendChat(text, city: _contextCity);
     _scrollToBottom();
     await pending;

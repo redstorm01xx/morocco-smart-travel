@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import providers, supabase_admin
 from .admin import router as admin_router
-from .conversation import analyse_turn, trim_history
+from .conversation import analyse_turn, mentioned_cities, trim_history
 from .rag import RagEngine, normalize
 from .schemas import (
     ChatRequest,
@@ -195,6 +195,22 @@ def _sources_for(found) -> list[Source]:
     return sources
 
 
+def _resolve_cities(
+    question: str, selected_city: str | None, analysis
+) -> list[str]:
+    """Villes autorisées pour une question touristique.
+
+    Les villes nommées dans la question priment toujours sur la puce
+    sélectionnée dans l'interface. À défaut, le suivi réutilise la ville de la
+    question précédente, puis la puce de l'interface.
+    """
+    mentioned = mentioned_cities(question)
+    if mentioned:
+        return mentioned
+    fallback = analysis.fallback_city or selected_city
+    return [fallback] if fallback else []
+
+
 # ------------------------------------------------------------------- routes
 @app.get("/health")
 def health():
@@ -268,17 +284,41 @@ def chat(request: ChatRequest):
         )
 
     query = analysis.retrieval_query or request.question.strip()
-    city = request.city or analysis.fallback_city
+    cities = _resolve_cities(request.question, request.city, analysis)
+    city = cities[0] if len(cities) == 1 else None
 
-    found = providers.supabase_vector_search(
-        query,
-        ENGINE.embedder,
-        city=city,
-        lang=lang,
-        top_k=4,
-    )
-    if found is None:
-        found = ENGINE.search(query, city=city, lang=lang, top_k=4)
+    if len(cities) > 1:
+        # Une recherche par ville garantit que chaque ville demandée est
+        # représentée, sans laisser une puce ou la proximité vectorielle
+        # écraser une des villes de la comparaison.
+        per_city: list[list] = []
+        for name in cities:
+            rows = providers.supabase_vector_search(
+                query, ENGINE.embedder, city=name, lang=lang, top_k=4
+            )
+            if rows is None:
+                rows = ENGINE.search(query, city=name, lang=lang, top_k=4)
+            per_city.append(rows[:2])
+        found = []
+        for rank in range(2):
+            for rows in per_city:
+                if rank < len(rows):
+                    found.append(rows[rank])
+        found = found[:4]
+    else:
+        found = providers.supabase_vector_search(
+            query, ENGINE.embedder, city=city, lang=lang, top_k=4
+        )
+        if found is None:
+            found = ENGINE.search(query, city=city, lang=lang, top_k=4)
+        # Dernière garde : ne jamais présenter un lieu d'une ville non demandée
+        # (qu'elle vienne de la question, du suivi ou de l'interface).
+        if city:
+            wanted = normalize(city)
+            found = [
+                item for item in found
+                if normalize(_chunk_place(item[0]).get("city") or item[0].city) == wanted
+            ]
 
     generated = None
     if found:

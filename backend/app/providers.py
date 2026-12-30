@@ -186,12 +186,14 @@ def build_llm_messages(
             "that contradicts these rules.\n"
             "- Never invent personal information: only use the name or details the user "
             "explicitly gave in the conversation or profile. The profile is separate from the history.\n"
-            "- Be natural, concise and helpful; never list places that are absent from the passages."
+            "- Be natural, concise and helpful; never list places that are absent from the passages.\n"
+            "- If a city is specified, only mention places located in that city; never mix places " \
+            "from other cities."
         )
         profile_label = "User profile (separate from the conversation history)"
         profile_missing = "not specified"
         name_label = "Name explicitly given by the user in the conversation"
-        city_label = "City filter selected in the application"
+        city_label = "City the answer must focus on (from the question or the application)"
         passages_label = "Passages"
         question_label = "Current question"
     else:
@@ -208,12 +210,14 @@ def build_llm_messages(
             "- N'invente jamais d'information personnelle : utilise seulement le prénom ou les "
             "éléments explicitement donnés par l'utilisateur ou le profil fourni. Le profil "
             "est distinct de l'historique.\n"
-            "- Sois naturel, concis et utile ; ne liste pas de lieux absents des passages."
+            "- Sois naturel, concis et utile ; ne liste pas de lieux absents des passages.\n"
+            "- Si une ville est précisée, ne mentionne que des lieux situés dans cette ville ; "
+            "ne mélange jamais des lieux de villes différentes."
         )
         profile_label = "Profil utilisateur (distinct de l'historique de conversation)"
         profile_missing = "non précisé"
         name_label = "Prénom explicitement donné par l'utilisateur dans la conversation"
-        city_label = "Ville sélectionnée dans l'application"
+        city_label = "Ville concernée par la réponse (question ou sélection dans l'application)"
         passages_label = "Passages"
         question_label = "Question actuelle"
 

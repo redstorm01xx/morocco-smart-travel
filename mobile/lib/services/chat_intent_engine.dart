@@ -405,18 +405,27 @@ class ChatIntentEngine {
     r'^(?:et|and|what about|how about|et pour|et si|alors|so)\b',
   );
 
+  /// Villes couvertes citées dans le texte, dans leur ordre d'apparition.
+  /// Les alias d'une même ville (« Marrakech » / « Marrakesh », « Fès » /
+  /// « Fez ») sont rabattus sur le nom canonique et dédupliqués.
+  static List<String> mentionedCities(String text) {
+    final cities = <String>[];
+    for (final match in _cityRe.allMatches(phrase(text))) {
+      final alias = match.group(1)!;
+      for (final entry in _cityAliases.entries) {
+        if (entry.value.contains(alias)) {
+          if (!cities.contains(entry.key)) cities.add(entry.key);
+          break;
+        }
+      }
+    }
+    return cities;
+  }
+
   /// Ville couverte explicitement citée dans le texte (une seule).
   static String? detectCity(String text) {
-    final matches = _cityRe
-        .allMatches(phrase(text))
-        .map((m) => m.group(1)!)
-        .toSet();
-    if (matches.length != 1) return null;
-    final alias = matches.first;
-    for (final entry in _cityAliases.entries) {
-      if (entry.value.contains(alias)) return entry.key;
-    }
-    return null;
+    final cities = mentionedCities(text);
+    return cities.length == 1 ? cities.first : null;
   }
 
   static bool isTourismText(String text) {
@@ -589,9 +598,12 @@ class ChatIntentEngine {
     final previous = previousTourismQuestion(history);
     if (previous == null) return false;
     final ph = phrase(question);
+    // Une question qui nomme une ville est autonome : elle ne doit pas
+    // hériter du contexte (et donc d'une autre ville) du tour précédent.
+    if (mentionedCities(question).isNotEmpty) return false;
     if (_isFollowUpPhrase(ph)) return true;
     final tokens = ph.isEmpty ? const <String>[] : ph.split(' ');
-    return tokens.length <= 4 && detectCity(question) == null;
+    return tokens.length <= 4;
   }
 
   /// Requête RAG : la question courante, complétée par le contexte si suivi.
@@ -687,7 +699,8 @@ class ChatIntentEngine {
         knownName: knownName,
         retrievalQuery: buildRetrievalQuery(raw, turns),
         followUp: usesContext,
-        fallbackCity: usesContext ? detectCity(previous) : null,
+        fallbackCity: detectCity(raw) ??
+            (usesContext ? detectCity(previous) : null),
       );
     }
 

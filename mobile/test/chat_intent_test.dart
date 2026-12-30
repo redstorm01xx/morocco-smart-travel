@@ -206,6 +206,55 @@ void main() {
       expect(answer.answer, contains('Practical info'));
     });
 
+    test('détection des villes : alias et plusieurs villes', () {
+      expect(
+        ChatIntentEngine.mentionedCities('Que faire à Marrakech et à Fès ?'),
+        ['Marrakech', 'Fès'],
+      );
+      expect(
+        ChatIntentEngine.mentionedCities('Things to do in Fez and Marrakesh'),
+        ['Fès', 'Marrakech'],
+      );
+      expect(ChatIntentEngine.detectCity('Marrakesh, jardins et palais'),
+          'Marrakech');
+      expect(ChatIntentEngine.detectCity('Marrakech ou Marrakesh ?'),
+          'Marrakech');
+      expect(ChatIntentEngine.detectCity('Marrakech et Fès'), isNull);
+    });
+
+    test('la ville de la question prime sur la puce sélectionnée', () {
+      final answer = RecommendationService.localChatAnswer(
+        question: 'Une plage à Agadir ?',
+        places: catalog,
+        profile: frProfile,
+        city: 'Fès',
+      );
+      expect(answer.sources, isNotEmpty);
+      expect(answer.sources.every((s) => s.city == 'Agadir'), isTrue);
+      expect(answer.answer, isNot(contains('(Fès)')));
+
+      final analysis = ChatIntentEngine.analyseTurn(
+        'Et à Agadir ?',
+        history: const [
+          {'role': 'user', 'content': 'Que visiter à Fès ?'},
+          {'role': 'assistant', 'content': 'Voici des lieux à Fès [1].'},
+        ],
+      );
+      expect(analysis.followUp, isFalse);
+      expect(analysis.fallbackCity, 'Agadir');
+      expect(analysis.retrievalQuery, isNot(contains('Fès')));
+    });
+
+    test('plusieurs villes dans la question désactivent le filtre de puce', () {
+      final answer = RecommendationService.localChatAnswer(
+        question: 'Que visiter à Fès et à Agadir ?',
+        places: catalog,
+        profile: frProfile,
+        city: 'Fès',
+      );
+      expect({for (final s in answer.sources) s.city}, {'Fès', 'Agadir'});
+    });
+
     test('suivi : un message conversationnel n\'est jamais un suivi', () {
       final history = <Map<String, String>>[
         {'role': 'user', 'content': 'Une plage à Agadir ?'},
